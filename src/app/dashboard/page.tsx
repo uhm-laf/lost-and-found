@@ -1,7 +1,6 @@
-
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
@@ -22,7 +21,7 @@ import styles from './dashboard.module.css';
 // dashboard sections
 type Tab = 'posts' | 'saved' | 'notifications' | 'settings';
 
-// item information
+// item information displayed on the dashboard
 type Post = {
   id: number;
   name: string;
@@ -33,38 +32,18 @@ type Post = {
   image: string;
 };
 
-// sample posts until the database is ready
-const initialPosts: Post[] = [
-  {
-    id: 1,
-    name: 'Brown leather wallet',
-    type: 'Lost',
-    location: 'Hamilton Library',
-    date: 'Oct 30, 2026',
-    status: 'Active',
-    image: '/images/items/wallet.jpg',
-  },
-  {
-    id: 2,
-    name: 'Reusable water bottle',
-    type: 'Found',
-    location: 'Campus Center',
-    date: 'Oct 28, 2026',
-    status: 'Resolved',
-    image: '/images/items/waterbottle.jpg',
-  },
-  {
-    id: 3,
-    name: 'Black backpack',
-    type: 'Lost',
-    location: 'POST Building',
-    date: 'Oct 25, 2026',
-    status: 'Active',
-    image: '/images/items/backpack.jpg',
-  },
-];
+// item information received from the database
+type DatabaseItem = {
+  id: number;
+  title: string;
+  type: 'lost' | 'found';
+  location: string;
+  postedAt: string;
+  status: 'active' | 'resolved';
+  photos: string[];
+};
 
-// sample saved items
+// sample saved items until this feature is implemented
 const savedItems = [
   {
     id: 4,
@@ -80,7 +59,7 @@ const savedItems = [
   },
 ];
 
-// sample notifications
+// sample notifications until issue 20 is implemented
 const initialNotifications = [
   {
     id: 1,
@@ -112,29 +91,139 @@ export default function DashboardPage() {
   // controls the selected dashboard section
   const [activeTab, setActiveTab] = useState<Tab>('posts');
 
-  // stores sample listings
-  const [posts, setPosts] = useState(initialPosts);
+  // stores the current user's database posts
+  const [posts, setPosts] = useState<Post[]>([]);
+
+  // tracks when posts are loading
+  const [loadingPosts, setLoadingPosts] = useState(true);
+
+  // tracks which post is being deleted
+  const [deletingPostId, setDeletingPostId] = useState<number | null>(
+    null,
+  );
+
+  // displays database errors
+  const [postsError, setPostsError] = useState('');
 
   // stores sample notifications
   const [notifications, setNotifications] = useState(
     initialNotifications,
   );
 
+  // retrieves the signed-in user's posts from the database
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadPosts() {
+      try {
+        const response = await fetch('/api/my-items', {
+          cache: 'no-store',
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(
+            data.error || 'Could not load your posts.',
+          );
+        }
+
+        // convert database records into dashboard cards
+        const formattedPosts: Post[] = (
+          data.items as DatabaseItem[]
+        ).map((item) => ({
+          id: item.id,
+          name: item.title,
+          type: item.type === 'lost' ? 'Lost' : 'Found',
+          location: item.location,
+          date: new Date(item.postedAt).toLocaleDateString(
+            'en-US',
+            {
+              month: 'short',
+              day: 'numeric',
+              year: 'numeric',
+              timeZone: 'Pacific/Honolulu',
+            },
+          ),
+          status:
+            item.status === 'active' ? 'Active' : 'Resolved',
+
+          // use the item's uploaded photo when available
+          image:
+            item.photos.find((photo) =>
+              photo.startsWith('/images/items/'),
+            ) || '/images/items/no-image.svg',
+        }));
+
+        if (!cancelled) {
+          setPosts(formattedPosts);
+          setPostsError('');
+        }
+      } catch (error) {
+        if (!cancelled) {
+          setPostsError(
+            error instanceof Error
+              ? error.message
+              : 'Could not load your posts.',
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setLoadingPosts(false);
+        }
+      }
+    }
+
+    void loadPosts();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   // counts unread notifications
   const unreadCount = notifications.filter(
     (notification) => !notification.read,
   ).length;
 
-  // removes a sample post from the screen
-  const removePost = (id: number) => {
+  // permanently removes a post from the database
+  const removePost = async (id: number) => {
     const confirmed = window.confirm(
-      'Are you sure you want to remove this post?',
+      'Are you sure you want to permanently remove this post?',
     );
 
-    if (confirmed) {
+    if (!confirmed) {
+      return;
+    }
+
+    setDeletingPostId(id);
+    setPostsError('');
+
+    try {
+      const response = await fetch(`/api/my-items/${id}`, {
+        method: 'DELETE',
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.error || 'Could not remove this post.',
+        );
+      }
+
+      // remove the card only after the database confirms deletion
       setPosts((current) =>
         current.filter((post) => post.id !== id),
       );
+    } catch (error) {
+      setPostsError(
+        error instanceof Error
+          ? error.message
+          : 'Could not remove this post.',
+      );
+    } finally {
+      setDeletingPostId(null);
     }
   };
 
@@ -162,7 +251,6 @@ export default function DashboardPage() {
   return (
     <main className={styles.page}>
       <div className={styles.layout}>
-
         {/* dashboard sidebar */}
         <aside className={styles.sidebar}>
           <div className={styles.sidebarHeader}>
@@ -174,7 +262,8 @@ export default function DashboardPage() {
             </h2>
 
             <p className={styles.sidebarDescription}>
-              Your posts, saved items, and updates — all in one place.
+              Your posts, saved items, and updates — all in one
+              place.
             </p>
           </div>
 
@@ -209,7 +298,7 @@ export default function DashboardPage() {
           <div className={styles.helpCard}>
             <div className={styles.helpEmoji}>
               <BoxSeam size={24} />
-              </div>
+            </div>
 
             <div>
               <strong>Found something?</strong>
@@ -227,7 +316,6 @@ export default function DashboardPage() {
 
         {/* main dashboard content */}
         <div className={styles.mainContent}>
-
           {/* top navigation */}
           <header className={styles.topBar}>
             <span>
@@ -248,7 +336,6 @@ export default function DashboardPage() {
           {/* my posts page */}
           {activeTab === 'posts' && (
             <>
-
               {/* welcome banner */}
               <section className={styles.welcomeBanner}>
                 <div className={styles.bannerContent}>
@@ -320,12 +407,53 @@ export default function DashboardPage() {
                   </div>
 
                   <span className={styles.itemCount}>
-                    {posts.length} items
+                    {loadingPosts
+                      ? 'Loading...'
+                      : `${posts.length} items`}
                   </span>
                 </div>
 
-                {/* empty listings message */}
-                {posts.length === 0 ? (
+                {/* show an error if a database request fails */}
+                {postsError && (
+                  <div
+                    role="alert"
+                    style={{
+                      padding: '14px 18px',
+                      marginBottom: '20px',
+                      borderRadius: '10px',
+                      background: '#fff0ed',
+                      color: '#a33b2b',
+                      border: '1px solid #f0c8c0',
+                    }}
+                  >
+                    {postsError}
+                  </div>
+                )}
+
+                {/* loading state */}
+                {loadingPosts ? (
+                  <div className={styles.emptyState}>
+                    <BoxSeam size={36} />
+
+                    <h3>Loading your listings...</h3>
+
+                    <p>
+                      Getting your posts from the database.
+                    </p>
+                  </div>
+                ) : postsError && posts.length === 0 ? (
+                  <div className={styles.emptyState}>
+                    <BoxSeam size={36} />
+
+                    <h3>Couldn&apos;t load your listings</h3>
+
+                    <p>
+                      Please check your connection and refresh
+                      the page.
+                    </p>
+                  </div>
+                ) : posts.length === 0 ? (
+                  /* empty listings message */
                   <div className={styles.emptyState}>
                     <BoxSeam size={36} />
 
@@ -345,8 +473,7 @@ export default function DashboardPage() {
                   </div>
                 ) : (
                   <div className={styles.itemGrid}>
-
-                    {/* displays each post as an item card */}
+                    {/* displays database posts as item cards */}
                     {posts.map((post) => (
                       <article
                         className={styles.itemCard}
@@ -402,13 +529,18 @@ export default function DashboardPage() {
                               {post.status}
                             </span>
 
-                            {/* removes the sample post */}
+                            {/* deletes the post from the database */}
                             <button
                               type="button"
-                              onClick={() => removePost(post.id)}
+                              onClick={() =>
+                                void removePost(post.id)
+                              }
                               className={styles.deleteButton}
                               aria-label={`Remove ${post.name}`}
                               title="Remove post"
+                              disabled={
+                                deletingPostId !== null
+                              }
                             >
                               <Trash3 size={17} />
                             </button>
@@ -489,7 +621,8 @@ export default function DashboardPage() {
                   <h1>Your Updates</h1>
 
                   <p>
-                    Stay updated on your posts and possible matches.
+                    Stay updated on your posts and possible
+                    matches.
                   </p>
                 </div>
 
