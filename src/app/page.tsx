@@ -1,3 +1,4 @@
+
 import Link from 'next/link';
 import { Col, Container, Row } from 'react-bootstrap';
 
@@ -10,68 +11,98 @@ const Home = () => (
       fluid
       className="text-center text-white d-flex flex-column justify-content-center align-items-center"
       style={{
-        minHeight: '500px',
+        minHeight: 'clamp(420px, 65vh, 650px)',
         backgroundImage:
-          "linear-gradient(rgba(0, 60, 30, 0.8), rgba(0, 60, 30, 0.8)), url('/uh-manoa.jpg')",
+          "linear-gradient(rgba(0, 45, 25, 0.75), rgba(0, 45, 25, 0.75)), url('/uh-manoa.jpg')",
         backgroundSize: 'cover',
         backgroundPosition: 'center',
         padding: '60px 20px',
       }}
     >
-      <h1 className="display-3 fw-bold mb-4">
-        UH Mānoa Lost &amp; Found
-      </h1>
+      <div style={{ maxWidth: '850px', width: '100%' }}>
+        <h1
+          className="fw-bold mb-4"
+          style={{ fontSize: 'clamp(2.2rem, 5vw, 4rem)' }}
+        >
+          UH Mānoa Lost &amp; Found
+        </h1>
 
-      <p className="fs-4 mb-4">
-        A centralized place to report, find, and recover lost items on campus.
-      </p>
+        <p
+          className="mx-auto mb-4"
+          style={{
+            maxWidth: '650px',
+            fontSize: 'clamp(1rem, 2.5vw, 1.4rem)',
+            lineHeight: 1.7,
+          }}
+        >
+          A centralized place to report, find, and recover
+          lost items on campus.
+        </p>
 
-      <div className="d-flex gap-3 flex-wrap justify-content-center">
-        <Link href="/browse" className="btn btn-light btn-lg">
-          Browse Items
-        </Link>
+        <div
+          className="d-grid d-sm-flex gap-3 justify-content-sm-center mx-auto"
+          style={{ maxWidth: '450px' }}
+        >
+          <Link
+            href="/browse"
+            className="btn btn-light btn-lg px-4 py-3 fw-semibold"
+          >
+            Browse Items
+          </Link>
 
-        <Link href="/report" className="btn btn-success btn-lg">
-          + Report an Item
-        </Link>
+          <Link
+            href="/report"
+            className="btn btn-success btn-lg px-4 py-3 fw-semibold"
+          >
+            + Report an Item
+          </Link>
+        </div>
       </div>
     </Container>
 
     {/* Features Section */}
-    <Container className="py-5">
-      <h2 className="text-center fw-bold mb-5">
-        How It Works
-      </h2>
+    <Container className="py-5 px-3 px-md-4">
+      <div className="text-center mb-5">
+        <h2 className="fw-bold mb-3">
+          How It Works
+        </h2>
+        <p className="text-muted mx-auto mb-0">
+          Reconnecting the UH Mānoa community with their belongings.
+        </p>
+      </div>
 
-      <Row className="g-4 text-center">
-        <Col md={4}>
-          <div className="p-4 bg-light rounded shadow-sm h-100">
-            <div className="display-4 mb-3">🔎</div>
-            <h3>Find Items</h3>
-            <p>
+      <Row className="g-4 text-center justify-content-center">
+        <Col xs={12} md={4}>
+          <Link href="/browse" className="d-block p-4 p-lg-5 bg-light rounded-4 shadow-sm h-100 text-decoration-none text-dark">
+            <div className="display-5 mb-3">🔎</div>
+            <h3 className="h4 fw-semibold">Find Items</h3>
+            <p className="text-muted mb-0">
               Browse lost and found items across the UH Mānoa campus.
             </p>
-          </div>
+          <span className="d-block mt-3 text-success fw-semibold">Browse Items →</span>
+          </Link>
         </Col>
 
-        <Col md={4}>
-          <div className="p-4 bg-light rounded shadow-sm h-100">
-            <div className="display-4 mb-3">📋</div>
-            <h3>Report Items</h3>
-            <p>
+        <Col xs={12} md={4}>
+          <Link href="/report" className="d-block p-4 p-lg-5 bg-light rounded-4 shadow-sm h-100 text-decoration-none text-dark">
+            <div className="display-5 mb-3">📋</div>
+            <h3 className="h4 fw-semibold">Report Items</h3>
+            <p className="text-muted mb-0">
               Quickly report an item you have lost or found.
             </p>
-          </div>
+          <span className="d-block mt-3 text-success fw-semibold">Report an Item →</span>
+          </Link>
         </Col>
 
-        <Col md={4}>
-          <div className="p-4 bg-light rounded shadow-sm h-100">
-            <div className="display-4 mb-3">🔔</div>
-            <h3>Get Notified</h3>
-            <p>
+        <Col xs={12} md={4}>
+          <Link href="/dashboard" className="d-block p-4 p-lg-5 bg-light rounded-4 shadow-sm h-100 text-decoration-none text-dark">
+            <div className="display-5 mb-3">🔔</div>
+            <h3 className="h4 fw-semibold">Get Notified</h3>
+            <p className="text-muted mb-0">
               Receive updates when potential matches are found.
             </p>
-          </div>
+          <span className="d-block mt-3 text-success fw-semibold">View Dashboard →</span>
+          </Link>
         </Col>
       </Row>
     </Container>
@@ -79,5 +110,3 @@ const Home = () => (
 );
 
 export default Home;
-
-
