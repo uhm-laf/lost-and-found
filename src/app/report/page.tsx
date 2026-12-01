@@ -1,16 +1,23 @@
 'use client';
 
 import { useState, DragEvent, ChangeEvent, FormEvent } from 'react';
+import { useRouter } from 'next/navigation';
+import { useSession } from 'next-auth/react';
 import { Container, Form, Button, ButtonGroup, Alert, Card } from 'react-bootstrap';
 import { categories, locations, ItemType } from '@/lib/sampleItems';
+import { createItem } from '@/lib/itemActions';
 
 const MAX_BYTES = 5 * 1024 * 1024;
 
-/** Report Item page (issue #7). No database yet, so submit just shows a confirmation. */
+/** Report Item page (issue #7). Submitting saves the item to the database (issue #35). */
 const ReportPage = () => {
   const [reportType, setReportType] = useState<ItemType>('lost');
   const [validated, setValidated] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const router = useRouter();
+  const { status } = useSession();
+  const loggedOut = status === 'unauthenticated';
   const [photos, setPhotos] = useState<File[]>([]);
   const [photoError, setPhotoError] = useState('');
   const [dragging, setDragging] = useState(false);
@@ -34,18 +41,29 @@ const ReportPage = () => {
     addFiles(e.dataTransfer.files);
   };
 
-  const onSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
     if (!form.checkValidity()) {
       setValidated(true);
       return;
     }
-    setSubmitted(true);
-    form.reset();
-    setPhotos([]);
-    setPhotoError('');
-    setValidated(false);
+    const data = new FormData(form);
+    setSaving(true);
+    setError('');
+    const result = await createItem({
+      type: reportType,
+      title: String(data.get('title') ?? ''),
+      category: String(data.get('category') ?? ''),
+      location: String(data.get('location') ?? ''),
+      description: String(data.get('description') ?? ''),
+    });
+    if (result.ok) {
+      router.push(`/items/${result.id}`);
+      return;
+    }
+    setError(result.error);
+    setSaving(false);
   };
 
   return (
@@ -69,9 +87,15 @@ const ReportPage = () => {
         </ButtonGroup>
       </div>
 
-      {submitted && (
-        <Alert variant="success" onClose={() => setSubmitted(false)} dismissible>
-          Thanks! Your {reportType} item report was submitted.
+      {loggedOut && (
+        <Alert variant="warning" id="report-login-notice">
+          You need to <Alert.Link href="/auth/signin">log in</Alert.Link> to post an item.
+        </Alert>
+      )}
+
+      {error && (
+        <Alert variant="danger" onClose={() => setError('')} dismissible>
+          {error}
         </Alert>
       )}
 
@@ -79,13 +103,13 @@ const ReportPage = () => {
         <Form noValidate validated={validated} onSubmit={onSubmit}>
           <Form.Group className="mb-3" controlId="itemTitle">
             <Form.Label>Item Title</Form.Label>
-            <Form.Control required type="text" placeholder="e.g. Green Hydro Flask" />
+            <Form.Control required name="title" maxLength={100} type="text" placeholder="e.g. Green Hydro Flask" />
             <Form.Control.Feedback type="invalid">Please enter an item title.</Form.Control.Feedback>
           </Form.Group>
 
           <Form.Group className="mb-3" controlId="category">
             <Form.Label>Category</Form.Label>
-            <Form.Select required defaultValue="">
+            <Form.Select required name="category" defaultValue="">
               <option value="" disabled>Select a category</option>
               {categories.map((c) => (
                 <option key={c}>{c}</option>
@@ -96,7 +120,7 @@ const ReportPage = () => {
 
           <Form.Group className="mb-3" controlId="location">
             <Form.Label>Last Seen Location</Form.Label>
-            <Form.Select required defaultValue="">
+            <Form.Select required name="location" defaultValue="">
               <option value="" disabled>Select a location</option>
               {locations.map((l) => (
                 <option key={l}>{l}</option>
@@ -109,6 +133,8 @@ const ReportPage = () => {
             <Form.Label>Description</Form.Label>
             <Form.Control
               required
+              name="description"
+              maxLength={1000}
               as="textarea"
               rows={4}
               placeholder="Color, brand, stickers, anything that helps identify it"
@@ -129,7 +155,7 @@ const ReportPage = () => {
               style={{ border: '2px dashed #adb5bd' }}
             >
               <p className="mb-1">Drag and drop photos here</p>
-              <p className="text-muted small mb-2">PNG or JPG, up to 5 MB</p>
+              <p className="text-muted small mb-2">PNG or JPG, up to 5 MB (photos aren&apos;t saved yet)</p>
               <label htmlFor="photoInput" className="btn btn-outline-secondary btn-sm mb-0">
                 Browse files
               </label>
@@ -153,8 +179,8 @@ const ReportPage = () => {
           </Form.Group>
 
           <div className="d-grid">
-            <Button type="submit" variant="success" size="lg">
-              Submit Report
+            <Button id="report-submit" type="submit" variant="success" size="lg" disabled={saving || loggedOut}>
+              {saving ? 'Posting...' : 'Submit Report'}
             </Button>
           </div>
         </Form>
