@@ -2,6 +2,41 @@ import { prisma } from './lib/prisma';
 import { Role, Condition } from '@prisma/client';
 import { hash } from 'bcrypt';
 import * as config from '../config/settings.development.json';
+import { sampleItems } from './lib/sampleItems';
+
+/** Photos already in public/images/items, matched to sample items by title. */
+const samplePhotos: Record<string, string[]> = {
+  Wallet: ['/images/items/wallet.jpg'],
+  'AirPods (Gen 3)': ['/images/items/airpod.jpg'],
+  'Water Bottle': ['/images/items/waterbottle.jpg'],
+  Backpack: ['/images/items/backpack.jpg'],
+  'Car Keys': ['/images/items/keys.jpg'],
+};
+
+/** Load the sample lost and found items, but only into an empty Item table. */
+async function seedItems() {
+  const existing = await prisma.item.count();
+  if (existing > 0) {
+    console.log(`  Items already in the database (${existing}), skipping sample items`);
+    return;
+  }
+  for (const item of sampleItems) {
+    console.log(`  Adding item: ${item.type} ${item.title}`);
+    await prisma.item.create({
+      data: {
+        type: item.type,
+        title: item.title,
+        category: item.category,
+        location: item.location,
+        postedAt: new Date(`${item.postedAt}:00-10:00`),
+        description: item.description,
+        status: item.status,
+        owner: item.owner,
+        photos: samplePhotos[item.title] ?? item.photos,
+      },
+    });
+  }
+}
 
 async function main() {
   console.log('Seeding the database');
@@ -35,6 +70,7 @@ async function main() {
       },
     });
   }
+  await seedItems();
 }
 main()
   .then(() => prisma.$disconnect())

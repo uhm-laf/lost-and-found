@@ -163,10 +163,11 @@ export const getItem = (id: number) => sampleItems.find((item) => item.id === id
 /** Items posted by one user (used by the Dashboard). */
 export const getItemsByOwner = (owner: string) => sampleItems.filter((item) => item.owner === owner);
 
-const parse = (postedAt: string) => new Date(`${postedAt}:00-10:00`);
+/** Accepts the sample data's 'YYYY-MM-DDTHH:MM' strings or a Date from the database. */
+const parse = (postedAt: string | Date) => (postedAt instanceof Date ? postedAt : new Date(`${postedAt}:00-10:00`));
 
 /** e.g. "Nov 18, 2026" */
-export const formatDate = (postedAt: string) =>
+export const formatDate = (postedAt: string | Date) =>
   parse(postedAt).toLocaleDateString('en-US', {
     month: 'short',
     day: 'numeric',
@@ -175,7 +176,7 @@ export const formatDate = (postedAt: string) =>
   });
 
 /** e.g. "2 hours ago", "1 day ago". Falls back to the date after a week. */
-export const timeAgo = (postedAt: string) => {
+export const timeAgo = (postedAt: string | Date) => {
   const minutes = Math.floor((Date.now() - parse(postedAt).getTime()) / 60000);
   if (minutes < 1) return 'just now';
   if (minutes < 60) return `${minutes} minute${minutes === 1 ? '' : 's'} ago`;
