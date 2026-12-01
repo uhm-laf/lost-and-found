@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <rect width="400" height="300" fill="#e0ebd9"/>
+  <g fill="none" stroke="#285744" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M200 87 257 119 200 151 143 119Z"/>
+    <path d="M143 119v64l57 32 57-32v-64"/>
+    <path d="M200 151v64"/>
+  </g>
+  <text x="200" y="255" text-anchor="middle"
+        font-family="Arial, sans-serif" font-size="19"
+        fill="#285744">No photo available</text>
+</svg>
