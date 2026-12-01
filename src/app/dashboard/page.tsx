@@ -43,6 +43,26 @@ type DatabaseItem = {
   photos: string[];
 };
 
+// notification information displayed on the dashboard
+type Notification = {
+  id: number;
+  title: string;
+  description: string;
+  time: string;
+  read: boolean;
+  itemId: number | null;
+};
+
+// notification information received from the database
+type DatabaseNotification = {
+  id: number;
+  title: string;
+  message: string;
+  createdAt: string;
+  read: boolean;
+  itemId: number | null;
+};
+
 // sample saved items until this feature is implemented
 const savedItems = [
   {
@@ -59,26 +79,6 @@ const savedItems = [
   },
 ];
 
-// sample notifications until issue 20 is implemented
-const initialNotifications = [
-  {
-    id: 1,
-    title: 'Possible match for your wallet',
-    description:
-      'Someone reported a similar item near Hamilton Library.',
-    time: '2 hours ago',
-    read: false,
-  },
-  {
-    id: 2,
-    title: 'Your report was updated',
-    description:
-      'Your water bottle listing was marked as resolved.',
-    time: 'Yesterday',
-    read: false,
-  },
-];
-
 // sidebar navigation options
 const menu = [
   { id: 'posts' as Tab, label: 'My posts', icon: BoxSeam },
@@ -91,26 +91,34 @@ export default function DashboardPage() {
   // controls the selected dashboard section
   const [activeTab, setActiveTab] = useState<Tab>('posts');
 
-  // stores the current user's database posts
+  // stores posts retrieved from the database
   const [posts, setPosts] = useState<Post[]>([]);
 
-  // tracks when posts are loading
+  // tracks post loading and deletion
   const [loadingPosts, setLoadingPosts] = useState(true);
-
-  // tracks which post is being deleted
   const [deletingPostId, setDeletingPostId] = useState<number | null>(
     null,
   );
 
-  // displays database errors
+  // displays errors when posts cannot be loaded or deleted
   const [postsError, setPostsError] = useState('');
 
-  // stores sample notifications
-  const [notifications, setNotifications] = useState(
-    initialNotifications,
+  // stores notifications retrieved from the database
+  const [notifications, setNotifications] = useState<Notification[]>(
+    [],
   );
 
-  // retrieves the signed-in user's posts from the database
+  // tracks notification loading and updates
+  const [loadingNotifications, setLoadingNotifications] =
+    useState(true);
+
+  const [updatingNotifications, setUpdatingNotifications] =
+    useState(false);
+
+  // displays notification errors
+  const [notificationError, setNotificationError] = useState('');
+
+  // load posts belonging to the signed-in user
   useEffect(() => {
     let cancelled = false;
 
@@ -148,7 +156,7 @@ export default function DashboardPage() {
           status:
             item.status === 'active' ? 'Active' : 'Resolved',
 
-          // use the item's uploaded photo when available
+          // show the item photo or a neutral placeholder
           image:
             item.photos.find((photo) =>
               photo.startsWith('/images/items/'),
@@ -181,12 +189,78 @@ export default function DashboardPage() {
     };
   }, []);
 
-  // counts unread notifications
+  // load notifications belonging to the signed-in user
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadNotifications() {
+      try {
+        const response = await fetch('/api/notifications', {
+          cache: 'no-store',
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(
+            data.error || 'Could not load notifications.',
+          );
+        }
+
+        // convert database notifications into dashboard cards
+        const formattedNotifications: Notification[] = (
+          data.notifications as DatabaseNotification[]
+        ).map((notification) => ({
+          id: notification.id,
+          title: notification.title,
+          description: notification.message,
+          time: new Date(notification.createdAt).toLocaleString(
+            'en-US',
+            {
+              month: 'short',
+              day: 'numeric',
+              year: 'numeric',
+              hour: 'numeric',
+              minute: '2-digit',
+              timeZone: 'Pacific/Honolulu',
+            },
+          ),
+          read: notification.read,
+          itemId: notification.itemId,
+        }));
+
+        if (!cancelled) {
+          setNotifications(formattedNotifications);
+          setNotificationError('');
+        }
+      } catch (error) {
+        if (!cancelled) {
+          setNotificationError(
+            error instanceof Error
+              ? error.message
+              : 'Could not load notifications.',
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setLoadingNotifications(false);
+        }
+      }
+    }
+
+    void loadNotifications();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // count unread notifications
   const unreadCount = notifications.filter(
     (notification) => !notification.read,
   ).length;
 
-  // permanently removes a post from the database
+  // permanently remove a post from the database
   const removePost = async (id: number) => {
     const confirmed = window.confirm(
       'Are you sure you want to permanently remove this post?',
@@ -212,7 +286,7 @@ export default function DashboardPage() {
         );
       }
 
-      // remove the card only after the database confirms deletion
+      // remove the card after the database confirms deletion
       setPosts((current) =>
         current.filter((post) => post.id !== id),
       );
@@ -227,25 +301,93 @@ export default function DashboardPage() {
     }
   };
 
-  // marks one sample notification as read
-  const markAsRead = (id: number) => {
-    setNotifications((current) =>
-      current.map((notification) =>
-        notification.id === id
-          ? { ...notification, read: true }
-          : notification,
-      ),
-    );
+  // mark one notification as read in the database
+  const markAsRead = async (id: number) => {
+    if (updatingNotifications) {
+      return;
+    }
+
+    setUpdatingNotifications(true);
+    setNotificationError('');
+
+    try {
+      const response = await fetch('/api/notifications', {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ id }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.error || 'Could not update notification.',
+        );
+      }
+
+      // update the card after the database confirms success
+      setNotifications((current) =>
+        current.map((notification) =>
+          notification.id === id
+            ? { ...notification, read: true }
+            : notification,
+        ),
+      );
+    } catch (error) {
+      setNotificationError(
+        error instanceof Error
+          ? error.message
+          : 'Could not update notification.',
+      );
+    } finally {
+      setUpdatingNotifications(false);
+    }
   };
 
-  // marks all sample notifications as read
-  const markAllAsRead = () => {
-    setNotifications((current) =>
-      current.map((notification) => ({
-        ...notification,
-        read: true,
-      })),
-    );
+  // mark all notifications as read in the database
+  const markAllAsRead = async () => {
+    if (updatingNotifications) {
+      return;
+    }
+
+    setUpdatingNotifications(true);
+    setNotificationError('');
+
+    try {
+      const response = await fetch('/api/notifications', {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ all: true }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.error || 'Could not update notifications.',
+        );
+      }
+
+      // update the cards after the database confirms success
+      setNotifications((current) =>
+        current.map((notification) => ({
+          ...notification,
+          read: true,
+        })),
+      );
+    } catch (error) {
+      setNotificationError(
+        error instanceof Error
+          ? error.message
+          : 'Could not update notifications.',
+      );
+    } finally {
+      setUpdatingNotifications(false);
+    }
   };
 
   return (
@@ -285,11 +427,13 @@ export default function DashboardPage() {
 
                 <span>{label}</span>
 
-                {id === 'notifications' && unreadCount > 0 && (
-                  <span className={styles.notificationBadge}>
-                    {unreadCount}
-                  </span>
-                )}
+                {id === 'notifications' &&
+                  !loadingNotifications &&
+                  unreadCount > 0 && (
+                    <span className={styles.notificationBadge}>
+                      {unreadCount}
+                    </span>
+                  )}
               </button>
             ))}
           </nav>
@@ -413,7 +557,7 @@ export default function DashboardPage() {
                   </span>
                 </div>
 
-                {/* show an error if a database request fails */}
+                {/* display database errors */}
                 {postsError && (
                   <div
                     role="alert"
@@ -473,7 +617,7 @@ export default function DashboardPage() {
                   </div>
                 ) : (
                   <div className={styles.itemGrid}>
-                    {/* displays database posts as item cards */}
+                    {/* display each database post */}
                     {posts.map((post) => (
                       <article
                         className={styles.itemCard}
@@ -529,7 +673,7 @@ export default function DashboardPage() {
                               {post.status}
                             </span>
 
-                            {/* deletes the post from the database */}
+                            {/* delete the post from the database */}
                             <button
                               type="button"
                               onClick={() =>
@@ -626,16 +770,57 @@ export default function DashboardPage() {
                   </p>
                 </div>
 
-                {/* marks every sample notification as read */}
+                {/* mark every notification as read */}
                 <button
                   type="button"
-                  onClick={markAllAsRead}
+                  onClick={() => void markAllAsRead()}
                   className={styles.markAllButton}
-                  disabled={unreadCount === 0}
+                  disabled={
+                    unreadCount === 0 ||
+                    loadingNotifications ||
+                    updatingNotifications
+                  }
                 >
                   Mark all as read
                 </button>
               </div>
+
+              {/* notification loading message */}
+              {loadingNotifications && (
+                <p role="status">
+                  Loading your notifications...
+                </p>
+              )}
+
+              {/* notification error message */}
+              {notificationError && (
+                <p
+                  role="alert"
+                  style={{
+                    color: '#a33b2b',
+                    background: '#fff0ed',
+                    padding: '12px 16px',
+                    borderRadius: '10px',
+                  }}
+                >
+                  {notificationError}
+                </p>
+              )}
+
+              {/* empty notifications message */}
+              {!loadingNotifications &&
+                !notificationError &&
+                notifications.length === 0 && (
+                  <div className={styles.emptyState}>
+                    <Bell size={36} />
+
+                    <h3>All caught up!</h3>
+
+                    <p>
+                      You don&apos;t have any notifications yet.
+                    </p>
+                  </div>
+                )}
 
               {/* notification list */}
               <div className={styles.notificationList}>
@@ -653,23 +838,34 @@ export default function DashboardPage() {
                     </div>
 
                     <div className={styles.notificationText}>
-                      <h3>{notification.title}</h3>
+                      <h3>
+                        {notification.itemId ? (
+                          <Link
+                            href={`/items/${notification.itemId}`}
+                          >
+                            {notification.title}
+                          </Link>
+                        ) : (
+                          notification.title
+                        )}
+                      </h3>
 
                       <p>{notification.description}</p>
 
                       <small>{notification.time}</small>
                     </div>
 
-                    {/* marks one notification as read */}
+                    {/* mark an individual notification as read */}
                     {!notification.read && (
                       <button
                         type="button"
                         className={styles.readButton}
                         onClick={() =>
-                          markAsRead(notification.id)
+                          void markAsRead(notification.id)
                         }
                         aria-label={`Mark ${notification.title} as read`}
                         title="Mark as read"
+                        disabled={updatingNotifications}
                       >
                         <span />
                       </button>

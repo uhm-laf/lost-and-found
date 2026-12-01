@@ -66,3 +66,23 @@ model Item {
   /// Image paths under /public, e.g. '/images/items/wallet.jpg'.
   photos      String[]   @default([])
 }
+
+// notifications for the uh mānoa lost and found application
+
+enum NotificationType {
+  post_created
+  possible_match
+}
+
+model Notification {
+  id        Int              @id @default(autoincrement())
+  recipient String
+  type      NotificationType
+  title     String
+  message   String
+  itemId    Int?
+  read      Boolean          @default(false)
+  createdAt DateTime         @default(now())
+
+  @@index([recipient, createdAt])
+}
