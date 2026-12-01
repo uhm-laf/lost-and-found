@@ -38,3 +38,31 @@ model Stuff {
   condition Condition @default(good)
   owner     String
 }
+
+// ---------- UH Manoa Lost & Found ----------
+
+enum ItemType {
+  lost
+  found
+}
+
+enum ItemStatus {
+  active
+  resolved
+}
+
+/// A lost or found item posted by a user. Same fields as src/lib/sampleItems.ts.
+model Item {
+  id          Int        @id @default(autoincrement())
+  type        ItemType
+  title       String
+  category    String
+  location    String
+  postedAt    DateTime   @default(now())
+  description String     @default("")
+  status      ItemStatus @default(active)
+  /// Email of the user who posted it.
+  owner       String
+  /// Image paths under /public, e.g. '/images/items/wallet.jpg'.
+  photos      String[]   @default([])
+}
