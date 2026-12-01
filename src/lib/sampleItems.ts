@@ -69,7 +69,7 @@ export const sampleItems: Item[] = [
     description: 'Black leather wallet found near the Holokai Center. No ID inside.',
     status: 'active',
     owner: 'riki@hawaii.edu',
-    photos: [],
+    photos: ['/images/items/wallet.jpg'],
   },
   {
     id: 2,
@@ -81,7 +81,7 @@ export const sampleItems: Item[] = [
     description: 'White AirPods case, lost on the 3rd floor study tables. Small scratch on the lid.',
     status: 'active',
     owner: 'sammie@hawaii.edu',
-    photos: [],
+    photos: ['/images/items/airpod.jpg'],
   },
   {
     id: 3,
@@ -93,7 +93,7 @@ export const sampleItems: Item[] = [
     description: 'Green 32 oz Hydro Flask with a Rainbow Warriors sticker, left at the food court.',
     status: 'active',
     owner: 'ethan@hawaii.edu',
-    photos: [],
+    photos: ['/images/items/waterbottle.jpg'],
   },
   {
     id: 4,
@@ -105,7 +105,7 @@ export const sampleItems: Item[] = [
     description: 'Gray JanSport backpack with a laptop and a TI-84 calculator inside.',
     status: 'active',
     owner: 'john@foo.com',
-    photos: [],
+    photos: ['/images/items/backpack.jpg'],
   },
   {
     id: 5,
@@ -117,7 +117,7 @@ export const sampleItems: Item[] = [
     description: 'Toyota key fob and two house keys on a red UH lanyard.',
     status: 'active',
     owner: 'john@foo.com',
-    photos: [],
+    photos: ['/images/items/keys.jpg'],
   },
   {
     id: 6,
@@ -129,7 +129,7 @@ export const sampleItems: Item[] = [
     description: 'Navy UH hoodie, size M, left on a bench near the lockers.',
     status: 'resolved',
     owner: 'john@foo.com',
-    photos: [],
+    photos: ['/images/items/hoodie.png'],
   },
   {
     id: 7,
@@ -141,7 +141,7 @@ export const sampleItems: Item[] = [
     description: 'Blue spiral notebook. Name is written inside the front cover.',
     status: 'active',
     owner: 'sammie@hawaii.edu',
-    photos: [],
+    photos: ['/images/items/notebook.png'],
   },
   {
     id: 8,
@@ -153,7 +153,7 @@ export const sampleItems: Item[] = [
     description: 'Found under a seat in the Art Auditorium after a lecture.',
     status: 'resolved',
     owner: 'riki@hawaii.edu',
-    photos: [],
+    photos: ['/images/items/calculator.png'],
   },
 ];
 
