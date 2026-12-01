@@ -178,9 +178,9 @@ const BrowsePage = () => {
                         fill
                         sizes="(max-width: 576px) 100vw, (max-width: 992px) 50vw, 25vw"
                         style={{
-                          objectFit: [6, 7, 8].includes(item.id) ? 'contain' : 'cover',
-                          padding: [6, 7, 8].includes(item.id) ? '20px' : '0',
-                          backgroundColor: [6, 7, 8].includes(item.id) ? '#ffffff' : undefined,
+                          objectFit: 'contain',
+                          padding: '20px',
+                          backgroundColor: '#ffffff',
                         }}
                       />
                     ) : (
