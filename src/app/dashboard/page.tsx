@@ -3,21 +3,50 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
+import {
+  Bell,
+  Bookmark,
+  BoxSeam,
+  CheckCircle,
+  ChevronRight,
+  Gear,
+  GeoAlt,
+  PlusLg,
+  Search,
+  Trash3,
+} from 'react-bootstrap-icons';
+import LafLogo from '@/components/LafLogo';
+import styles from './dashboard.module.css';
 
-// sample posts for the dashboard until the database is connected
-const samplePosts = [
+// dashboard sections
+type Tab = 'posts' | 'saved' | 'notifications' | 'settings';
+
+// item information
+type Post = {
+  id: number;
+  name: string;
+  type: 'Lost' | 'Found';
+  location: string;
+  date: string;
+  status: 'Active' | 'Resolved';
+  image: string;
+};
+
+// sample posts until the database is ready
+const initialPosts: Post[] = [
   {
     id: 1,
-    name: 'Wallet',
+    name: 'Brown leather wallet',
     type: 'Lost',
-    location: 'Library',
+    location: 'Hamilton Library',
     date: 'Oct 30, 2026',
     status: 'Active',
     image: '/images/items/wallet.jpg',
   },
   {
     id: 2,
-    name: 'Water Bottle',
+    name: 'Reusable water bottle',
     type: 'Found',
     location: 'Campus Center',
     date: 'Oct 28, 2026',
@@ -26,7 +55,7 @@ const samplePosts = [
   },
   {
     id: 3,
-    name: 'Backpack',
+    name: 'Black backpack',
     type: 'Lost',
     location: 'POST Building',
     date: 'Oct 25, 2026',
@@ -35,360 +64,528 @@ const samplePosts = [
   },
 ];
 
-// sample saved items for the saved matches tab
-const sampleSaved = [
+// sample saved items
+const savedItems = [
   {
     id: 4,
-    name: 'AirPods',
+    name: 'AirPods case',
     location: 'Hamilton Library',
     image: '/images/items/airpod.jpg',
   },
   {
     id: 5,
-    name: 'Keys',
+    name: 'Set of keys',
     location: 'Campus Center',
     image: '/images/items/keys.jpg',
   },
 ];
 
-const DashboardPage = () => {
-  // keeps track of the selected tab
-  const [activeTab, setActiveTab] = useState('My Posts');
+// sample notifications
+const initialNotifications = [
+  {
+    id: 1,
+    title: 'Possible match for your wallet',
+    description:
+      'Someone reported a similar item near Hamilton Library.',
+    time: '2 hours ago',
+    read: false,
+  },
+  {
+    id: 2,
+    title: 'Your report was updated',
+    description:
+      'Your water bottle listing was marked as resolved.',
+    time: 'Yesterday',
+    read: false,
+  },
+];
 
-  // lets the user remove a post from the screen
-  const [posts, setPosts] = useState(samplePosts);
+// sidebar navigation options
+const menu = [
+  { id: 'posts' as Tab, label: 'My posts', icon: BoxSeam },
+  { id: 'saved' as Tab, label: 'Saved items', icon: Bookmark },
+  { id: 'notifications' as Tab, label: 'Notifications', icon: Bell },
+  { id: 'settings' as Tab, label: 'Settings', icon: Gear },
+];
 
-  // sample notifications for now
-  const notifications = [
-    'Someone may have found an item matching your wallet.',
-    'Your water bottle report was marked as resolved.',
-  ];
+export default function DashboardPage() {
+  // controls the selected dashboard section
+  const [activeTab, setActiveTab] = useState<Tab>('posts');
 
-  // removes a post from the temporary list
+  // stores sample listings
+  const [posts, setPosts] = useState(initialPosts);
+
+  // stores sample notifications
+  const [notifications, setNotifications] = useState(
+    initialNotifications,
+  );
+
+  // counts unread notifications
+  const unreadCount = notifications.filter(
+    (notification) => !notification.read,
+  ).length;
+
+  // removes a sample post from the screen
   const removePost = (id: number) => {
-    setPosts(posts.filter((post) => post.id !== id));
+    const confirmed = window.confirm(
+      'Are you sure you want to remove this post?',
+    );
+
+    if (confirmed) {
+      setPosts((current) =>
+        current.filter((post) => post.id !== id),
+      );
+    }
+  };
+
+  // marks one sample notification as read
+  const markAsRead = (id: number) => {
+    setNotifications((current) =>
+      current.map((notification) =>
+        notification.id === id
+          ? { ...notification, read: true }
+          : notification,
+      ),
+    );
+  };
+
+  // marks all sample notifications as read
+  const markAllAsRead = () => {
+    setNotifications((current) =>
+      current.map((notification) => ({
+        ...notification,
+        read: true,
+      })),
+    );
   };
 
   return (
-    <main
-      style={{
-        backgroundColor: '#f5f7f5',
-        minHeight: '100vh',
-        padding: '40px 20px',
-      }}
-    >
-      <div
-        style={{
-          maxWidth: '1100px',
-          margin: '0 auto',
-          backgroundColor: 'white',
-          padding: '30px',
-          borderRadius: '12px',
-          boxShadow: '0 2px 10px rgba(0, 0, 0, 0.05)',
-        }}
-      >
-        {/* dashboard title */}
-        <h1
-          style={{
-            fontSize: '32px',
-            fontWeight: 'bold',
-            color: '#024731',
-            marginBottom: '8px',
-          }}
-        >
-          My Dashboard
-        </h1>
+    <main className={styles.page}>
+      <div className={styles.layout}>
 
-        <p style={{ color: '#666', marginBottom: '25px' }}>
-          Manage your lost and found items here.
-        </p>
+        {/* dashboard sidebar */}
+        <aside className={styles.sidebar}>
+          <div className={styles.sidebarHeader}>
+            <p className={styles.eyebrow}>YOUR SPACE</p>
 
-        {/* dashboard tabs */}
-        <div
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            gap: '10px',
-            borderBottom: '2px solid #ddd',
-            paddingBottom: '15px',
-            marginBottom: '25px',
-          }}
-        >
-          {['My Posts', 'Saved Matches', 'Notifications', 'Settings'].map(
-            (tab) => (
+            <h2>
+              Dashboard
+              <span className={styles.goldDot}>.</span>
+            </h2>
+
+            <p className={styles.sidebarDescription}>
+              Your posts, saved items, and updates — all in one place.
+            </p>
+          </div>
+
+          {/* sidebar navigation */}
+          <nav className={styles.sidebarNav}>
+            {menu.map(({ id, label, icon: Icon }) => (
               <button
-                key={tab}
                 type="button"
-                onClick={() => setActiveTab(tab)}
-                style={{
-                  padding: '10px 20px',
-                  borderRadius: '6px',
-                  cursor: 'pointer',
-                  border:
-                    activeTab === tab
-                      ? '1px solid #024731'
-                      : '1px solid #ddd',
-                  backgroundColor:
-                    activeTab === tab ? '#024731' : '#f5f5f5',
-                  color: activeTab === tab ? 'white' : '#333',
-                  fontWeight: activeTab === tab ? 'bold' : 'normal',
-                }}
+                key={id}
+                onClick={() => setActiveTab(id)}
+                className={`${styles.navButton} ${
+                  activeTab === id ? styles.navActive : ''
+                }`}
+                aria-current={
+                  activeTab === id ? 'page' : undefined
+                }
               >
-                {tab}
+                <Icon size={18} />
+
+                <span>{label}</span>
+
+                {id === 'notifications' && unreadCount > 0 && (
+                  <span className={styles.notificationBadge}>
+                    {unreadCount}
+                  </span>
+                )}
               </button>
-            ),
-          )}
-        </div>
+            ))}
+          </nav>
 
-        {/* my posts section */}
-        {activeTab === 'My Posts' && (
-          <section>
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                flexWrap: 'wrap',
-                gap: '10px',
-                marginBottom: '20px',
-              }}
-            >
-              <h2 style={{ fontSize: '24px', margin: 0 }}>My Posts</h2>
+          {/* helpful sidebar card */}
+          <div className={styles.helpCard}>
+            <div className={styles.helpEmoji}>
+              <BoxSeam size={24} />
+              </div>
 
-              {/* links to the report item page */}
-              <a
-                href="/report"
-                style={{
-                  padding: '10px 20px',
-                  backgroundColor: '#024731',
-                  color: 'white',
-                  textDecoration: 'none',
-                  borderRadius: '6px',
-                }}
-              >
-                + New Post
-              </a>
+            <div>
+              <strong>Found something?</strong>
+              <p>Help someone get it back.</p>
             </div>
 
-            {/* displays the user's posts */}
-            {posts.length === 0 ? (
-              <p>You have no posts yet.</p>
-            ) : (
-              posts.map((post) => (
+            <Link
+              href="/report"
+              aria-label="Report an item"
+            >
+              <ChevronRight size={17} />
+            </Link>
+          </div>
+        </aside>
+
+        {/* main dashboard content */}
+        <div className={styles.mainContent}>
+
+          {/* top navigation */}
+          <header className={styles.topBar}>
+            <span>
+              UH MĀNOA
+              <span className={styles.separator}>/</span>
+              MY ACCOUNT
+            </span>
+
+            <Link
+              href="/browse"
+              className={styles.browseLink}
+            >
+              <Search size={15} />
+              Browse items
+            </Link>
+          </header>
+
+          {/* my posts page */}
+          {activeTab === 'posts' && (
+            <>
+
+              {/* welcome banner */}
+              <section className={styles.welcomeBanner}>
+                <div className={styles.bannerContent}>
+                  <p className={styles.bannerEyebrow}>
+                    MADE FOR UH MĀNOA
+                  </p>
+
+                  <h1>
+                    Lost it?
+                    <br />
+                    Let&apos;s find it.
+                  </h1>
+
+                  <p className={styles.bannerDescription}>
+                    One place to post, browse, and reconnect
+                    with lost belongings around campus.
+                  </p>
+
+                  <div className={styles.bannerButtons}>
+                    <Link
+                      href="/report"
+                      className={styles.primaryButton}
+                    >
+                      <PlusLg size={15} />
+                      Post an item
+                    </Link>
+
+                    <Link
+                      href="/browse"
+                      className={styles.textLink}
+                    >
+                      Browse campus finds
+                      <ChevronRight size={15} />
+                    </Link>
+                  </div>
+                </div>
+
+                {/* laf logo inside the welcome banner */}
                 <div
-                  key={post.id}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '15px',
-                    border: '1px solid #ddd',
-                    borderRadius: '8px',
-                    padding: '15px',
-                    marginBottom: '12px',
-                    flexWrap: 'wrap',
-                  }}
+                  className={styles.bannerArtwork}
+                  aria-hidden="true"
                 >
-                  {/* item picture */}
-                  <div
-                    style={{
-                      width: '75px',
-                      height: '75px',
-                      position: 'relative',
-                      borderRadius: '8px',
-                      overflow: 'hidden',
-                      backgroundColor: '#e8eeea',
-                      flexShrink: 0,
-                    }}
-                  >
-                    <Image
-                      src={post.image}
-                      alt={post.name}
-                      fill
-                      sizes="75px"
-                      style={{ objectFit: 'cover' }}
+                  <span className={styles.circleOne} />
+                  <span className={styles.circleTwo} />
+
+                  <div className={styles.bannerLogo}>
+                    <LafLogo
+                      size="large"
+                      variant="light"
+                      linked={false}
                     />
                   </div>
+                </div>
+              </section>
 
-                  {/* item information */}
-                  <div style={{ flex: 1, minWidth: '150px' }}>
-                    <h3
-                      style={{
-                        fontSize: '18px',
-                        fontWeight: 'bold',
-                        marginBottom: '5px',
-                      }}
-                    >
-                      {post.type}: {post.name}
-                    </h3>
+              {/* my listings section */}
+              <section className={styles.itemsSection}>
+                <div className={styles.sectionHeader}>
+                  <div>
+                    <p className={styles.sectionEyebrow}>
+                      YOUR POSTS
+                    </p>
 
-                    <p
-                      style={{
-                        color: '#666',
-                        fontSize: '14px',
-                        margin: 0,
-                      }}
-                    >
-                      📍 {post.location} - {post.date}
+                    <h2>Your Listings</h2>
+
+                    <p>
+                      Keep track of the items you&apos;ve posted.
                     </p>
                   </div>
 
-                  {/* active or resolved label */}
-                  <span
-                    style={{
-                      padding: '6px 14px',
-                      borderRadius: '20px',
-                      backgroundColor:
-                        post.status === 'Active' ? '#dff3e5' : '#eeeeee',
-                      color:
-                        post.status === 'Active' ? '#176339' : '#555',
-                      fontSize: '13px',
-                      fontWeight: 'bold',
-                    }}
-                  >
-                    {post.status}
+                  <span className={styles.itemCount}>
+                    {posts.length} items
                   </span>
-
-                  {/* removes the item from the screen */}
-                  <button
-                    type="button"
-                    onClick={() => removePost(post.id)}
-                    style={{
-                      backgroundColor: 'white',
-                      color: '#b3261e',
-                      border: '1px solid #ddd',
-                      padding: '8px 12px',
-                      borderRadius: '6px',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    Remove
-                  </button>
-                </div>
-              ))
-            )}
-          </section>
-        )}
-
-        {/* saved matches section */}
-        {activeTab === 'Saved Matches' && (
-          <section>
-            <h2 style={{ fontSize: '24px', marginBottom: '20px' }}>
-              Saved Matches
-            </h2>
-
-            <p style={{ color: '#666' }}>
-              These are items you saved while browsing.
-            </p>
-
-            {sampleSaved.map((item) => (
-              <div
-                key={item.id}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '15px',
-                  border: '1px solid #ddd',
-                  borderRadius: '8px',
-                  padding: '15px',
-                  marginBottom: '12px',
-                }}
-              >
-                {/* saved item picture */}
-                <div
-                  style={{
-                    width: '70px',
-                    height: '70px',
-                    position: 'relative',
-                    borderRadius: '8px',
-                    overflow: 'hidden',
-                    backgroundColor: '#e8eeea',
-                    flexShrink: 0,
-                  }}
-                >
-                  <Image
-                    src={item.image}
-                    alt={item.name}
-                    fill
-                    sizes="70px"
-                    style={{ objectFit: 'cover' }}
-                  />
                 </div>
 
-                {/* saved item information */}
+                {/* empty listings message */}
+                {posts.length === 0 ? (
+                  <div className={styles.emptyState}>
+                    <BoxSeam size={36} />
+
+                    <h3>No listings yet</h3>
+
+                    <p>
+                      Report a lost or found item to create
+                      your first listing.
+                    </p>
+
+                    <Link
+                      href="/report"
+                      className={styles.primaryButton}
+                    >
+                      Create a post
+                    </Link>
+                  </div>
+                ) : (
+                  <div className={styles.itemGrid}>
+
+                    {/* displays each post as an item card */}
+                    {posts.map((post) => (
+                      <article
+                        className={styles.itemCard}
+                        key={post.id}
+                      >
+                        {/* item photo */}
+                        <div className={styles.itemImage}>
+                          <Image
+                            src={post.image}
+                            alt={post.name}
+                            fill
+                            sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 33vw"
+                          />
+
+                          {/* lost or found badge */}
+                          <span
+                            className={`${styles.typeBadge} ${
+                              post.type === 'Lost'
+                                ? styles.lostBadge
+                                : styles.foundBadge
+                            }`}
+                          >
+                            {post.type}
+                          </span>
+                        </div>
+
+                        {/* item information */}
+                        <div className={styles.itemBody}>
+                          <p className={styles.itemDate}>
+                            {post.date}
+                          </p>
+
+                          <h3>{post.name}</h3>
+
+                          <p className={styles.itemLocation}>
+                            <GeoAlt size={14} />
+                            {post.location}
+                          </p>
+
+                          {/* status and delete button */}
+                          <div className={styles.itemFooter}>
+                            <span
+                              className={`${styles.statusBadge} ${
+                                post.status === 'Active'
+                                  ? styles.activeStatus
+                                  : styles.resolvedStatus
+                              }`}
+                            >
+                              {post.status === 'Resolved' && (
+                                <CheckCircle size={13} />
+                              )}
+
+                              {post.status}
+                            </span>
+
+                            {/* removes the sample post */}
+                            <button
+                              type="button"
+                              onClick={() => removePost(post.id)}
+                              className={styles.deleteButton}
+                              aria-label={`Remove ${post.name}`}
+                              title="Remove post"
+                            >
+                              <Trash3 size={17} />
+                            </button>
+                          </div>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                )}
+              </section>
+            </>
+          )}
+
+          {/* saved items page */}
+          {activeTab === 'saved' && (
+            <section className={styles.standardSection}>
+              <div className={styles.sectionHeader}>
                 <div>
-                  <h3 style={{ fontSize: '18px', marginBottom: '5px' }}>
-                    {item.name}
-                  </h3>
+                  <p className={styles.sectionEyebrow}>
+                    BOOKMARKED ITEMS
+                  </p>
 
-                  <p style={{ color: '#666', margin: 0 }}>
-                    📍 {item.location}
+                  <h1>Saved Items</h1>
+
+                  <p>
+                    Items you&apos;ve saved while browsing.
                   </p>
                 </div>
               </div>
-            ))}
-          </section>
-        )}
 
-        {/* notifications section */}
-        {activeTab === 'Notifications' && (
-          <section>
-            <h2 style={{ fontSize: '24px', marginBottom: '20px' }}>
-              Notifications
-            </h2>
+              <div className={styles.itemGrid}>
+                {savedItems.map((item) => (
+                  <article
+                    className={styles.itemCard}
+                    key={item.id}
+                  >
+                    {/* saved item photo */}
+                    <div className={styles.itemImage}>
+                      <Image
+                        src={item.image}
+                        alt={item.name}
+                        fill
+                        sizes="(max-width: 700px) 100vw, 33vw"
+                      />
+                    </div>
 
-            {notifications.map((message) => (
-              <div
-                key={message}
-                style={{
-                  border: '1px solid #ddd',
-                  padding: '15px',
-                  borderRadius: '8px',
-                  marginBottom: '12px',
-                  backgroundColor: '#f8faf8',
-                }}
-              >
-                🔔 {message}
+                    {/* saved item information */}
+                    <div className={styles.itemBody}>
+                      <h3>{item.name}</h3>
+
+                      <p className={styles.itemLocation}>
+                        <GeoAlt size={14} />
+                        {item.location}
+                      </p>
+
+                      <div className={styles.itemFooter}>
+                        <span className={styles.savedLabel}>
+                          <Bookmark size={14} />
+                          Saved
+                        </span>
+                      </div>
+                    </div>
+                  </article>
+                ))}
               </div>
-            ))}
-          </section>
-        )}
+            </section>
+          )}
 
-        {/* settings section */}
-        {activeTab === 'Settings' && (
-          <section>
-            <h2 style={{ fontSize: '24px', marginBottom: '20px' }}>
-              Settings
-            </h2>
+          {/* notifications page */}
+          {activeTab === 'notifications' && (
+            <section className={styles.standardSection}>
+              <div className={styles.sectionHeader}>
+                <div>
+                  <p className={styles.sectionEyebrow}>
+                    NOTIFICATIONS
+                  </p>
 
-            <p>
-              Account settings will be available in a future update.
-            </p>
+                  <h1>Your Updates</h1>
 
-            {/* temporary user information */}
-            <div
-              style={{
-                border: '1px solid #ddd',
-                borderRadius: '8px',
-                padding: '20px',
-              }}
-            >
-              <p>
-                <strong>Name:</strong> UH Mānoa Student
-              </p>
+                  <p>
+                    Stay updated on your posts and possible matches.
+                  </p>
+                </div>
 
-              <p>
-                <strong>Email:</strong> student@hawaii.edu
-              </p>
+                {/* marks every sample notification as read */}
+                <button
+                  type="button"
+                  onClick={markAllAsRead}
+                  className={styles.markAllButton}
+                  disabled={unreadCount === 0}
+                >
+                  Mark all as read
+                </button>
+              </div>
 
-              <p style={{ color: '#666', marginBottom: 0 }}>
-                This is example account information.
-              </p>
-            </div>
-          </section>
-        )}
+              {/* notification list */}
+              <div className={styles.notificationList}>
+                {notifications.map((notification) => (
+                  <article
+                    key={notification.id}
+                    className={`${styles.notificationCard} ${
+                      !notification.read
+                        ? styles.unreadNotification
+                        : ''
+                    }`}
+                  >
+                    <div className={styles.bellIcon}>
+                      <Bell size={20} />
+                    </div>
+
+                    <div className={styles.notificationText}>
+                      <h3>{notification.title}</h3>
+
+                      <p>{notification.description}</p>
+
+                      <small>{notification.time}</small>
+                    </div>
+
+                    {/* marks one notification as read */}
+                    {!notification.read && (
+                      <button
+                        type="button"
+                        className={styles.readButton}
+                        onClick={() =>
+                          markAsRead(notification.id)
+                        }
+                        aria-label={`Mark ${notification.title} as read`}
+                        title="Mark as read"
+                      >
+                        <span />
+                      </button>
+                    )}
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* settings page */}
+          {activeTab === 'settings' && (
+            <section className={styles.standardSection}>
+              <div className={styles.sectionHeader}>
+                <div>
+                  <p className={styles.sectionEyebrow}>
+                    YOUR ACCOUNT
+                  </p>
+
+                  <h1>Account Settings</h1>
+
+                  <p>
+                    Manage your account and preferences.
+                  </p>
+                </div>
+              </div>
+
+              {/* future settings section */}
+              <div className={styles.settingsCard}>
+                <div className={styles.settingsIcon}>
+                  <Gear size={24} />
+                </div>
+
+                <h2>More features coming soon</h2>
+
+                <p>
+                  Account settings and notification preferences
+                  will be available in a future update.
+                </p>
+              </div>
+            </section>
+          )}
+
+          {/* dashboard footer text */}
+          <div className={styles.bottomMessage}>
+            MADE FOR THE MĀNOA COMMUNITY
+          </div>
+        </div>
       </div>
     </main>
   );
-};
-
-export default DashboardPage;
+}

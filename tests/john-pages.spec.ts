@@ -21,7 +21,7 @@ test('regular user can log in and use the navbar', async ({ getUserPage }) => {
   });
 
   await customUserPage.locator('#dashboard-nav').click();
-  await expect(customUserPage.getByRole('heading', { name: 'My Dashboard' })).toBeVisible({ timeout: 5000 });
+  await expect(customUserPage.getByRole('heading', { name: 'Dashboard' })).toBeVisible({ timeout: 5000 });
 
   await customUserPage.locator('#home-nav').click();
   await expect(customUserPage).toHaveURL('http://localhost:3000/');
