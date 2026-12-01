@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
 import ItemDetailsView from './ItemDetailsView';
+import styles from './ItemDetails.module.css';
 
 // Always read fresh data so newly reported items show up.
 export const dynamic = 'force-dynamic';
@@ -14,12 +15,16 @@ const ItemDetailsPage = async ({ params }: { params: Promise<{ id: string }> }) 
 
   if (!item) {
     return (
-      <div className="container py-5 text-center">
-        <h1>Item Not Found</h1>
-        <p className="text-muted">We couldn&apos;t find an item with that ID. It may have been removed.</p>
-        <Link href="/browse" className="btn btn-success">
-          Back to Browse
-        </Link>
+      <div className={styles.page}>
+        <div className={`container ${styles.notFound}`}>
+          <div className={styles.card}>
+            <h1 className={styles.title}>Item Not Found</h1>
+            <p>We couldn&apos;t find an item with that ID. It may have been removed.</p>
+            <Link href="/browse" className={styles.button}>
+              Back to Browse
+            </Link>
+          </div>
+        </div>
       </div>
     );
   }
