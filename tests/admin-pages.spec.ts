@@ -16,8 +16,9 @@ test('admin can log in and reach the admin page', async ({ getUserPage }) => {
   await expect(adminPage.locator('#report-nav')).toBeVisible({ timeout: 5000 });
   await expect(adminPage.locator('#dashboard-nav')).toBeVisible({ timeout: 5000 });
 
-  // The template's admin page is hidden from the navbar but still works by URL
+  // The admin page lists every post and every user
   await adminPage.goto('http://localhost:3000/admin');
-  await expect(adminPage.getByRole('heading', { name: 'List Stuff Admin' })).toBeVisible({ timeout: 5000 });
-  await expect(adminPage.getByRole('heading', { name: 'List Users Admin' })).toBeVisible({ timeout: 5000 });
+  await expect(adminPage.getByRole('heading', { name: 'All Posts' })).toBeVisible({ timeout: 5000 });
+  await expect(adminPage.getByRole('link', { name: 'Wallet', exact: true })).toBeVisible({ timeout: 5000 });
+  await expect(adminPage.getByRole('heading', { name: 'Users' })).toBeVisible({ timeout: 5000 });
 });

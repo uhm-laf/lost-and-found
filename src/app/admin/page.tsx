@@ -1,9 +1,14 @@
-import { Col, Container, Row, Table } from 'react-bootstrap';
-import StuffItemAdmin from '@/components/StuffItemAdmin';
+import Link from 'next/link';
+import { Badge, Col, Container, Row, Table } from 'react-bootstrap';
 import { prisma } from '@/lib/prisma';
 import { adminProtectedPage } from '@/lib/page-protection';
 import { auth } from '@/lib/auth';
+import { formatDate } from '@/lib/sampleItems';
 
+// Always show the current posts and users
+export const dynamic = 'force-dynamic';
+
+/** Admin page: every post on the site, plus every user account. Only admins can open it. */
 const AdminPage = async () => {
   const session = await auth();
   adminProtectedPage(
@@ -11,28 +16,43 @@ const AdminPage = async () => {
       user: { email: string; id: string; name: string };
     } | null,
   );
-  const stuff = await prisma.stuff.findMany({});
-  const users = await prisma.user.findMany({});
+  const items = await prisma.item.findMany({ orderBy: { postedAt: 'desc' } });
+  const users = await prisma.user.findMany({ orderBy: { email: 'asc' } });
 
   return (
     <main>
-      <Container id="list" fluid className="py-3">
-        <Row>
+      <Container id="admin" className="py-4">
+        <Row className="mb-4">
           <Col>
-            <h1>List Stuff Admin</h1>
-            <Table striped bordered hover>
+            <h1>All Posts</h1>
+            <p className="text-muted">Every lost and found post on the site ({items.length}).</p>
+            <Table striped bordered hover responsive>
               <thead>
                 <tr>
-                  <th>Name</th>
-                  <th>Quantity</th>
-                  <th>Condition</th>
-                  <th>Owner</th>
-                  <th>Actions</th>
+                  <th>Item</th>
+                  <th>Type</th>
+                  <th>Location</th>
+                  <th>Posted</th>
+                  <th>Posted by</th>
+                  <th>Status</th>
                 </tr>
               </thead>
               <tbody>
-                {stuff.map((item) => (
-                  <StuffItemAdmin key={item.id} {...item} />
+                {items.map((item) => (
+                  <tr key={item.id}>
+                    <td>
+                      <Link href={`/items/${item.id}`}>{item.title}</Link>
+                    </td>
+                    <td className="text-capitalize">{item.type}</td>
+                    <td>{item.location}</td>
+                    <td>{formatDate(item.postedAt)}</td>
+                    <td>{item.owner}</td>
+                    <td>
+                      <Badge bg={item.status === 'active' ? 'success' : 'secondary'} className="text-capitalize">
+                        {item.status}
+                      </Badge>
+                    </td>
+                  </tr>
                 ))}
               </tbody>
             </Table>
@@ -40,8 +60,8 @@ const AdminPage = async () => {
         </Row>
         <Row>
           <Col>
-            <h1>List Users Admin</h1>
-            <Table striped bordered hover>
+            <h2>Users</h2>
+            <Table striped bordered hover responsive>
               <thead>
                 <tr>
                   <th>Email</th>
