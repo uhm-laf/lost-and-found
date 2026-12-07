@@ -39,8 +39,8 @@ const SignUp = () => {
   const onSubmit = async (data: SignUpForm) => {
     // console.log(JSON.stringify(data, null, 2));
     await createUser(data);
-    // After creating, signIn with redirect to the add page
-    await signIn('credentials', { callbackUrl: '/add', ...data });
+    // After creating, sign in and go to the dashboard
+    await signIn('credentials', { callbackUrl: '/dashboard', ...data });
   };
 
   return (
