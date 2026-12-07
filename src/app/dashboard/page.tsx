@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -622,6 +623,9 @@ export default function DashboardPage() {
                       <article
                         className={styles.itemCard}
                         key={post.id}
+                        style={{
+                          position: 'relative',
+                        }}
                       >
                         {/* item photo */}
                         <div className={styles.itemImage}>
@@ -680,6 +684,10 @@ export default function DashboardPage() {
                                 void removePost(post.id)
                               }
                               className={styles.deleteButton}
+                              style={{
+                                position: 'relative',
+                                zIndex: 2,
+                              }}
                               aria-label={`Remove ${post.name}`}
                               title="Remove post"
                               disabled={
@@ -690,6 +698,20 @@ export default function DashboardPage() {
                             </button>
                           </div>
                         </div>
+
+                        {/* open the item details when the card is clicked */}
+                        <Link
+                          href={`/items/${post.id}`}
+                          aria-label={`View details for ${post.name}`}
+                          title={`View ${post.name}`}
+                          style={{
+                            position: 'absolute',
+                            inset: 0,
+                            zIndex: 1,
+                            borderRadius: 'inherit',
+                            cursor: 'pointer',
+                          }}
+                        />
                       </article>
                     ))}
                   </div>
