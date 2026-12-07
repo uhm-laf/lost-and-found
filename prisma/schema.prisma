@@ -1,9 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -39,7 +33,7 @@ model Stuff {
   owner     String
 }
 
-// ---------- UH Manoa Lost & Found ----------
+// ---------- uh manoa lost and found ----------
 
 enum ItemType {
   lost
@@ -51,7 +45,7 @@ enum ItemStatus {
   resolved
 }
 
-/// A lost or found item posted by a user. Same fields as src/lib/sampleItems.ts.
+// a lost or found item posted by a user
 model Item {
   id          Int        @id @default(autoincrement())
   type        ItemType
@@ -61,15 +55,21 @@ model Item {
   postedAt    DateTime   @default(now())
   description String     @default("")
   status      ItemStatus @default(active)
-  /// Email of the user who posted it.
-  owner       String
-  /// Image paths, e.g. '/images/items/wallet.jpg' or '/images/items/uploads/12' for uploaded photos.
-  photos      String[]   @default([])
-  /// Photos uploaded from the Report page (served at /images/items/uploads/<id>).
-  photoFiles  ItemPhoto[]
+
+  // email of the user who posted the item
+  owner String
+
+  // image paths under the public folder or uploaded photo routes
+  photos String[] @default([])
+
+  // database-backed uploaded photos
+  photoFiles ItemPhoto[]
+
+  // users who bookmarked this item
+  savedBy SavedItem[]
 }
 
-/// A photo uploaded with a report, stored in the database.
+// uploaded report photos stored in the database
 model ItemPhoto {
   id        Int      @id @default(autoincrement())
   itemId    Int
@@ -81,13 +81,14 @@ model ItemPhoto {
   @@index([itemId])
 }
 
-// notifications for the uh mānoa lost and found application
+// ---------- notifications ----------
 
 enum NotificationType {
   post_created
   possible_match
 }
 
+// notifications for the uh manoa lost and found application
 model Notification {
   id        Int              @id @default(autoincrement())
   recipient String
@@ -99,4 +100,22 @@ model Notification {
   createdAt DateTime         @default(now())
 
   @@index([recipient, createdAt])
+}
+
+// ---------- saved items ----------
+
+// items bookmarked by users
+model SavedItem {
+  id        Int      @id @default(autoincrement())
+  userEmail String
+  itemId    Int
+  createdAt DateTime @default(now())
+
+  // connect bookmarks to the original item
+  item Item @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  // prevent duplicate bookmarks for each user
+  @@unique([userEmail, itemId])
+  // speed up saved item lookups
+  @@index([userEmail])
 }

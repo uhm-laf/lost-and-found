@@ -1,13 +1,19 @@
+
 import { getAllItems } from '@/lib/items';
 import BrowseItems from './BrowseItems';
 
-// Always load the newest posts instead of a saved copy of the page
+// always load the newest items from the database
 export const dynamic = 'force-dynamic';
 
-/** Browse page: loads active items from the database, then BrowseItems handles search and filters. */
+// display active lost and found listings
 const BrowsePage = async () => {
   const items = await getAllItems();
-  return <BrowseItems items={items.filter((item) => item.status === 'active')} />;
+
+  return (
+    <BrowseItems
+      items={items.filter((item) => item.status === 'active')}
+    />
+  );
 };
 
 export default BrowsePage;
