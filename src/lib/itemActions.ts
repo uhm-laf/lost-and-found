@@ -10,7 +10,22 @@ export type NewItemInput = {
   category: string;
   location: string;
   description: string;
+  /** Up to 3 photos as data URLs (e.g. 'data:image/jpeg;base64,...'), already shrunk by the Report page. */
+  photos?: string[];
 };
+
+const MAX_PHOTOS = 3;
+const MAX_PHOTO_BYTES = 1.5 * 1024 * 1024;
+const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+
+/** Turns 'data:image/jpeg;base64,....' into bytes, or null if it is not an allowed image. */
+function decodePhoto(dataUrl: string): { mimeType: string; data: Uint8Array<ArrayBuffer> } | null {
+  const match = /^data:(image\/[a-z]+);base64,([A-Za-z0-9+/=]+)$/.exec(dataUrl);
+  if (!match || !PHOTO_TYPES.includes(match[1])) return null;
+  const data = new Uint8Array(Buffer.from(match[2], 'base64'));
+  if (data.length === 0 || data.length > MAX_PHOTO_BYTES) return null;
+  return { mimeType: match[1], data };
+}
 
 export type CreateItemResult =
   | { ok: true; id: number }
@@ -77,6 +92,15 @@ export async function createItem(
     };
   }
 
+  const rawPhotos = input.photos ?? [];
+  if (rawPhotos.length > MAX_PHOTOS) {
+    return { ok: false, error: `You can add up to ${MAX_PHOTOS} photos.` };
+  }
+  const photos = rawPhotos.map(decodePhoto);
+  if (photos.some((photo) => photo === null)) {
+    return { ok: false, error: 'Photos must be JPG or PNG images under 5 MB.' };
+  }
+
   try {
     // save the item and its notifications together
     const item = await prisma.$transaction(async (tx) => {
@@ -90,6 +114,18 @@ export async function createItem(
           owner,
         },
       });
+
+      // save uploaded photos and link them to the item
+      if (photos.length > 0) {
+        const photoPaths: string[] = [];
+        for (const photo of photos) {
+          const saved = await tx.itemPhoto.create({
+            data: { itemId: newItem.id, mimeType: photo!.mimeType, data: photo!.data },
+          });
+          photoPaths.push(`/images/items/uploads/${saved.id}`);
+        }
+        await tx.item.update({ where: { id: newItem.id }, data: { photos: photoPaths } });
+      }
 
       // notify the user that their report was posted
       await tx.notification.create({

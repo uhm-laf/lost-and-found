@@ -63,8 +63,22 @@ model Item {
   status      ItemStatus @default(active)
   /// Email of the user who posted it.
   owner       String
-  /// Image paths under /public, e.g. '/images/items/wallet.jpg'.
+  /// Image paths, e.g. '/images/items/wallet.jpg' or '/images/items/uploads/12' for uploaded photos.
   photos      String[]   @default([])
+  /// Photos uploaded from the Report page (served at /images/items/uploads/<id>).
+  photoFiles  ItemPhoto[]
+}
+
+/// A photo uploaded with a report, stored in the database.
+model ItemPhoto {
+  id        Int      @id @default(autoincrement())
+  itemId    Int
+  item      Item     @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  mimeType  String
+  data      Bytes
+  createdAt DateTime @default(now())
+
+  @@index([itemId])
 }
 
 // notifications for the uh mānoa lost and found application
