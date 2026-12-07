@@ -64,21 +64,13 @@ type DatabaseNotification = {
   itemId: number | null;
 };
 
-// sample saved items until this feature is implemented
-const savedItems = [
-  {
-    id: 4,
-    name: 'AirPods case',
-    location: 'Hamilton Library',
-    image: '/images/items/airpod.jpg',
-  },
-  {
-    id: 5,
-    name: 'Set of keys',
-    location: 'Campus Center',
-    image: '/images/items/keys.jpg',
-  },
-];
+// saved items displayed on the dashboard
+type SavedItem = {
+  id: number;
+  name: string;
+  location: string;
+  image: string;
+};
 
 // sidebar navigation options
 const menu = [
@@ -103,6 +95,14 @@ export default function DashboardPage() {
 
   // displays errors when posts cannot be loaded or deleted
   const [postsError, setPostsError] = useState('');
+
+  // stores saved items retrieved from the database
+  const [savedItems, setSavedItems] = useState<SavedItem[]>([]);
+  const [loadingSavedItems, setLoadingSavedItems] = useState(true);
+  const [savedItemsError, setSavedItemsError] = useState('');
+  const [removingSavedId, setRemovingSavedId] = useState<number | null>(
+    null,
+  );
 
   // stores notifications retrieved from the database
   const [notifications, setNotifications] = useState<Notification[]>(
@@ -189,6 +189,106 @@ export default function DashboardPage() {
       cancelled = true;
     };
   }, []);
+
+  // load saved items belonging to the signed-in user
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadSavedItems() {
+      try {
+        const response = await fetch('/api/saved-items', {
+          cache: 'no-store',
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(
+            data.error || 'Could not load saved items.',
+          );
+        }
+
+        // convert saved database items into dashboard cards
+        const formattedSavedItems: SavedItem[] = (
+          data.items as DatabaseItem[]
+        ).map((item) => ({
+          id: item.id,
+          name: item.title,
+          location: item.location,
+
+          // show the saved item photo or the placeholder
+          image:
+            item.photos.find((photo) =>
+              photo.startsWith('/images/items/'),
+            ) || '/images/items/no-image.svg',
+        }));
+
+        if (!cancelled) {
+          setSavedItems(formattedSavedItems);
+          setSavedItemsError('');
+        }
+      } catch (error) {
+        if (!cancelled) {
+          setSavedItemsError(
+            error instanceof Error
+              ? error.message
+              : 'Could not load saved items.',
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setLoadingSavedItems(false);
+        }
+      }
+    }
+
+    void loadSavedItems();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // remove a bookmark without deleting the original item
+  const removeSavedItem = async (id: number) => {
+    if (removingSavedId !== null) {
+      return;
+    }
+
+    setRemovingSavedId(id);
+    setSavedItemsError('');
+
+    try {
+      const response = await fetch('/api/saved-items', {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ itemId: id }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.error || 'Could not remove saved item.',
+        );
+      }
+
+      // remove the saved card after the database confirms success
+      setSavedItems((current) =>
+        current.filter((item) => item.id !== id),
+      );
+    } catch (error) {
+      setSavedItemsError(
+        error instanceof Error
+          ? error.message
+          : 'Could not remove saved item.',
+      );
+    } finally {
+      setRemovingSavedId(null);
+    }
+  };
 
   // load notifications belonging to the signed-in user
   useEffect(() => {
@@ -290,6 +390,11 @@ export default function DashboardPage() {
       // remove the card after the database confirms deletion
       setPosts((current) =>
         current.filter((post) => post.id !== id),
+      );
+
+      // remove deleted listings from saved items too
+      setSavedItems((current) =>
+        current.filter((item) => item.id !== id),
       );
     } catch (error) {
       setPostsError(
@@ -737,41 +842,124 @@ export default function DashboardPage() {
                 </div>
               </div>
 
-              <div className={styles.itemGrid}>
-                {savedItems.map((item) => (
-                  <article
-                    className={styles.itemCard}
-                    key={item.id}
+              {/* display saved items errors */}
+              {savedItemsError && (
+                <p
+                  role="alert"
+                  style={{
+                    color: '#a33b2b',
+                    background: '#fff0ed',
+                    padding: '12px 16px',
+                    borderRadius: '10px',
+                  }}
+                >
+                  {savedItemsError}
+                </p>
+              )}
+
+              {/* saved items loading state */}
+              {loadingSavedItems ? (
+                <div className={styles.emptyState}>
+                  <Bookmark size={36} />
+
+                  <h3>Loading saved items...</h3>
+
+                  <p>
+                    Getting your bookmarks from the database.
+                  </p>
+                </div>
+              ) : savedItems.length === 0 && !savedItemsError ? (
+                <div className={styles.emptyState}>
+                  <Bookmark size={36} />
+
+                  <h3>No saved items yet</h3>
+
+                  <p>
+                    Browse campus items and save anything you
+                    want to find again later.
+                  </p>
+
+                  <Link
+                    href="/browse"
+                    className={styles.primaryButton}
                   >
-                    {/* saved item photo */}
-                    <div className={styles.itemImage}>
-                      <Image
-                        src={item.image}
-                        alt={item.name}
-                        fill
-                        sizes="(max-width: 700px) 100vw, 33vw"
-                      />
-                    </div>
-
-                    {/* saved item information */}
-                    <div className={styles.itemBody}>
-                      <h3>{item.name}</h3>
-
-                      <p className={styles.itemLocation}>
-                        <GeoAlt size={14} />
-                        {item.location}
-                      </p>
-
-                      <div className={styles.itemFooter}>
-                        <span className={styles.savedLabel}>
-                          <Bookmark size={14} />
-                          Saved
-                        </span>
+                    Browse items
+                  </Link>
+                </div>
+              ) : (
+                <div className={styles.itemGrid}>
+                  {/* display saved items from postgresql */}
+                  {savedItems.map((item) => (
+                    <article
+                      className={styles.itemCard}
+                      key={item.id}
+                      style={{
+                        position: 'relative',
+                      }}
+                    >
+                      {/* saved item photo */}
+                      <div className={styles.itemImage}>
+                        <Image
+                          src={item.image}
+                          alt={item.name}
+                          fill
+                          sizes="(max-width: 700px) 100vw, 33vw"
+                        />
                       </div>
-                    </div>
-                  </article>
-                ))}
-              </div>
+
+                      {/* saved item information */}
+                      <div className={styles.itemBody}>
+                        <h3>{item.name}</h3>
+
+                        <p className={styles.itemLocation}>
+                          <GeoAlt size={14} />
+                          {item.location}
+                        </p>
+
+                        {/* bookmark status and remove button */}
+                        <div className={styles.itemFooter}>
+                          <span className={styles.savedLabel}>
+                            <Bookmark size={14} />
+                            Saved
+                          </span>
+
+                          {/* remove the bookmark without deleting the item */}
+                          <button
+                            type="button"
+                            onClick={() =>
+                              void removeSavedItem(item.id)
+                            }
+                            className={styles.deleteButton}
+                            style={{
+                              position: 'relative',
+                              zIndex: 2,
+                            }}
+                            aria-label={`Unsave ${item.name}`}
+                            title="Remove bookmark"
+                            disabled={removingSavedId !== null}
+                          >
+                            <Trash3 size={17} />
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* open the saved item details */}
+                      <Link
+                        href={`/items/${item.id}`}
+                        aria-label={`View details for ${item.name}`}
+                        title={`View ${item.name}`}
+                        style={{
+                          position: 'absolute',
+                          inset: 0,
+                          zIndex: 1,
+                          borderRadius: 'inherit',
+                          cursor: 'pointer',
+                        }}
+                      />
+                    </article>
+                  ))}
+                </div>
+              )}
             </section>
           )}
 
