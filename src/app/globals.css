@@ -12,16 +12,46 @@ body {
   display: flex;
   flex-direction: column;
 }
+/* Keep long pages from being squeezed so the footer never overlaps the content */
+.wrapper > * {
+  flex-shrink: 0;
+}
 
-/* ---------- UH Manoa Lost & Found theme (shared by every page) ---------- */
+/* ---------- UH Manoa Lost & Found theme (shared by every page) ----------
+   Colors and style from Riki's dashboard redesign. Use these on your page:
+     var(--laf-green)  var(--laf-cream)  var(--laf-sage)  var(--laf-dark)  var(--laf-gold)
+     className="laf-card"  (white card, rounded corners)
+     className="btn btn-success"  (dark green rounded button)
+   h1 and h2 headings use Georgia automatically. */
 :root {
-  --laf-green: #024731;
-  --laf-green-mid: #0b6b4c;
-  --laf-green-light: #e8f3ee;
+  --laf-green: #174936;
+  --laf-green-dark: #0f3626;
+  --laf-green-mid: #1f5c44;
+  --laf-cream: #faf8f2;
+  --laf-sage: #dcebd7;
+  --laf-dark: #203b2c;
+  --laf-gold: #d7a04e;
+  --laf-border: #e7eae2;
+  --laf-green-light: var(--laf-sage);
+
+  /* Make Bootstrap's "success" color (text-success, bg-success, badges) our green */
+  --bs-success: #174936;
+  --bs-success-rgb: 23, 73, 54;
+  --bs-body-color: #203b2c;
+  --bs-body-bg: #faf8f2;
 }
 body {
-  background-color: #f6f8f7;
+  background-color: var(--laf-cream);
+  color: var(--laf-dark);
 }
+h1,
+h2,
+.laf-heading {
+  font-family: Georgia, 'Times New Roman', serif;
+  letter-spacing: -0.02em;
+}
+
+/* Header and footer */
 .laf-navbar,
 .laf-footer {
   background-color: var(--laf-green);
@@ -29,4 +59,55 @@ body {
 /* Green banner for the top of a page: <section className="page-header text-white py-4"> */
 .page-header {
   background: linear-gradient(135deg, var(--laf-green) 0%, var(--laf-green-mid) 100%);
+}
+
+/* Dark green rounded buttons (btn-success and btn-primary both use it) */
+.btn-success,
+.btn-primary {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--laf-green);
+  --bs-btn-border-color: var(--laf-green);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--laf-green-dark);
+  --bs-btn-hover-border-color: var(--laf-green-dark);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--laf-green-dark);
+  --bs-btn-active-border-color: var(--laf-green-dark);
+  --bs-btn-disabled-bg: var(--laf-green);
+  --bs-btn-disabled-border-color: var(--laf-green);
+}
+.btn-outline-success {
+  --bs-btn-color: var(--laf-green);
+  --bs-btn-border-color: var(--laf-green);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--laf-green);
+  --bs-btn-hover-border-color: var(--laf-green);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--laf-green);
+  --bs-btn-active-border-color: var(--laf-green);
+}
+.btn-success,
+.btn-primary,
+.btn-outline-success,
+.laf-navbar .btn {
+  border-radius: 999px;
+  font-weight: 700;
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
+}
+
+/* White cards with rounded corners */
+.card,
+.laf-card {
+  background: #fff;
+  border: 1px solid var(--laf-border);
+  border-radius: 18px;
+}
+.card > .card-img-top,
+.card > img:first-child {
+  border-top-left-radius: 17px;
+  border-top-right-radius: 17px;
+}
+.laf-card {
+  padding: 1.5rem;
 }

@@ -12,8 +12,18 @@ test('logged-in user can post an item from the Report page', async ({ getUserPag
   await page.locator('#category').selectOption('Other');
   await page.locator('#location').selectOption('Campus Center');
   await page.locator('#description').fill('Black umbrella left by the front doors.');
+
+  // Attach a small photo (a 64x48 green PNG)
+  const png = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAEAAAAAwCAIAAAAuKetIAAAAZUlEQVR4nO3PUQkAIBTAwNfCJnawfyFD+HEIgwW4zTr764YLGtCCBrSgAS1oQAsa0IIGtKABLWhACxrQgga0oAEtaEALGtCCBrSgAS1oQAsa0IIGtKABLWhACxrQgga0oAEteOwC5NIIakIGUrwAAAAASUVORK5CYII=',
+    'base64',
+  );
+  await page.locator('#photoInput').setInputFiles({ name: 'umbrella.png', mimeType: 'image/png', buffer: png });
   await page.locator('#report-submit').click();
 
-  // After posting, the user is taken to the new item's page
+  // After posting, the user is taken to the new item's page, and the photo loads
   await expect(page).toHaveURL(/\/items\/\d+$/, { timeout: 10000 });
+  const photo = page.locator('img[src^="/images/items/uploads/"]').first();
+  await expect(photo).toBeVisible({ timeout: 10000 });
+  await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
 });

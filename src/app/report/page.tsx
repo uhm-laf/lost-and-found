@@ -7,6 +7,24 @@ import { Container, Form, Button, ButtonGroup, Alert, Card } from 'react-bootstr
 import { categories, locations, ItemType } from '@/lib/sampleItems';
 import { createItem } from '@/lib/itemActions';
 
+const MAX_PHOTOS = 3;
+
+/** Shrinks a photo to at most 1200px wide/tall and turns it into a JPG data URL for saving. */
+async function shrinkPhoto(file: File): Promise<string> {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, 1200 / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Could not read the photo.');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  return canvas.toDataURL('image/jpeg', 0.82);
+}
+
 const MAX_BYTES = 5 * 1024 * 1024;
 
 /** Report Item page (issue #7). Submitting saves the item to the database (issue #35). */
@@ -31,8 +49,10 @@ const ReportPage = () => {
       else if (f.size > MAX_BYTES) error = `${f.name} is over 5 MB.`;
       else good.push(f);
     });
+    const combined = [...photos, ...good];
+    if (combined.length > MAX_PHOTOS) error = `You can add up to ${MAX_PHOTOS} photos.`;
+    setPhotos(combined.slice(0, MAX_PHOTOS));
     setPhotoError(error);
-    setPhotos((prev) => [...prev, ...good]);
   };
 
   const onDrop = (e: DragEvent<HTMLDivElement>) => {
@@ -51,12 +71,21 @@ const ReportPage = () => {
     const data = new FormData(form);
     setSaving(true);
     setError('');
+    let shrunkPhotos: string[] = [];
+    try {
+      shrunkPhotos = await Promise.all(photos.map(shrinkPhoto));
+    } catch {
+      setError('One of the photos could not be read. Try a different JPG or PNG.');
+      setSaving(false);
+      return;
+    }
     const result = await createItem({
       type: reportType,
       title: String(data.get('title') ?? ''),
       category: String(data.get('category') ?? ''),
       location: String(data.get('location') ?? ''),
       description: String(data.get('description') ?? ''),
+      photos: shrunkPhotos,
     });
     if (result.ok) {
       router.push(`/items/${result.id}`);
@@ -155,7 +184,7 @@ const ReportPage = () => {
               style={{ border: '2px dashed #adb5bd' }}
             >
               <p className="mb-1">Drag and drop photos here</p>
-              <p className="text-muted small mb-2">PNG or JPG, up to 5 MB (photos aren&apos;t saved yet)</p>
+              <p className="text-muted small mb-2">PNG or JPG, up to 5 MB each, up to 3 photos</p>
               <label htmlFor="photoInput" className="btn btn-outline-secondary btn-sm mb-0">
                 Browse files
               </label>
