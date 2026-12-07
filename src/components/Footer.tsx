@@ -1,4 +1,5 @@
 import { Col, Container, Row } from 'react-bootstrap';
+import LafLogo from '@/components/LafLogo';
 
 /** The Footer appears at the bottom of every page. Rendered by the App Layout component. */
 const Footer = () => (
@@ -6,8 +7,8 @@ const Footer = () => (
     <Container>
       <Row className="g-3">
         <Col md={6}>
-          <div className="fw-bold">UH Manoa Lost &amp; Found</div>
-          <div className="small">
+          <LafLogo size="small" variant="light" showSubtitle />
+          <div className="small mt-2">
             An ICS 314 project by Riki Sanehira, Sammie Lin, Ethan Kirkham, and Jeremy Molina.
           </div>
         </Col>
