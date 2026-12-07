@@ -3,7 +3,8 @@
 import { useSession } from 'next-auth/react'; // v5 compatible
 import { usePathname } from 'next/navigation';
 import { Container, Nav, Navbar, NavDropdown } from 'react-bootstrap';
-import { BoxArrowRight, BoxSeamFill, Lock, PersonCircle } from 'react-bootstrap-icons';
+import { BoxArrowRight, Lock, PersonCircle } from 'react-bootstrap-icons';
+import LafLogo from '@/components/LafLogo';
 
 /** Site header shown on every page. Matches the header in the M1 mockup. */
 const NavBar: React.FC = () => {
@@ -14,9 +15,8 @@ const NavBar: React.FC = () => {
   return (
     <Navbar expand="lg" variant="dark" className="laf-navbar">
       <Container>
-        <Navbar.Brand href="/" className="fw-bold d-flex align-items-center">
-          <BoxSeamFill className="me-2" size={24} />
-          UH Manoa Lost &amp; Found
+        <Navbar.Brand href="/" aria-label="UH Manoa Lost & Found" className="d-flex align-items-center py-0">
+          <LafLogo size="small" variant="light" linked={false} />
         </Navbar.Brand>
         <Navbar.Toggle aria-controls="basic-navbar-nav" />
         <Navbar.Collapse id="basic-navbar-nav">
