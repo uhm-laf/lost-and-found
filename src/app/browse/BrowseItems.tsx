@@ -42,7 +42,7 @@ const BrowseItems = ({ items }: { items: Item[] }) => {
           cache: 'no-store',
         });
 
-        // visitors can browse without being signed in
+        // visitors can browse without signing in
         if (response.status === 401) {
           return;
         }
@@ -358,7 +358,6 @@ const BrowseItems = ({ items }: { items: Item[] }) => {
                 lg={3}
               >
                 <Card className="h-100 shadow-sm border-0">
-
                   {/* item photo and bookmark button */}
                   <div
                     className="d-flex align-items-center justify-content-center overflow-hidden"
@@ -371,7 +370,7 @@ const BrowseItems = ({ items }: { items: Item[] }) => {
                     {/* open item details when the photo is clicked */}
                     <Link
                       href={`/items/${item.id}`}
-                      aria-label={`View ${item.title}`}
+                      aria-label={`View photo of ${item.title}`}
                       style={{
                         position: 'absolute',
                         inset: 0,
@@ -465,7 +464,7 @@ const BrowseItems = ({ items }: { items: Item[] }) => {
                       {item.type === 'found' ? 'Found' : 'Lost'}
                     </Badge>
 
-                    {/* click the title to open item details */}
+                    {/* only the title has the view item label */}
                     <Link
                       href={`/items/${item.id}`}
                       className="text-decoration-none text-dark"
