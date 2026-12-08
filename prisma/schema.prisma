@@ -67,6 +67,10 @@ model Item {
 
   // users who bookmarked this item
   savedBy SavedItem[]
+
+  // exact spot picked on the campus map (optional)
+  latitude  Float?
+  longitude Float?
 }
 
 // uploaded report photos stored in the database

@@ -2,7 +2,8 @@
 
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
-import { categories, locations } from '@/lib/sampleItems';
+import { categories } from '@/lib/sampleItems';
+import { isOnCampus } from '@/components/map/campus';
 
 export type NewItemInput = {
   type: string;
@@ -10,6 +11,9 @@ export type NewItemInput = {
   category: string;
   location: string;
   description: string;
+  /** Spot picked on the campus map (required). */
+  latitude?: number | null;
+  longitude?: number | null;
   /** Up to 3 photos as data URLs (e.g. 'data:image/jpeg;base64,...'), already shrunk by the Report page. */
   photos?: string[];
 };
@@ -78,12 +82,8 @@ export async function createItem(
     };
   }
 
-  if (!locations.includes(input.location)) {
-    return {
-      ok: false,
-      error: 'Please choose a location.',
-    };
-  }
+  // place name from the map pin, e.g. "Hamilton Library" (falls back to the campus)
+  const location = (input.location ?? '').trim().slice(0, 100) || 'UH Manoa campus';
 
   if (!description || description.length > 1000) {
     return {
@@ -91,6 +91,18 @@ export async function createItem(
       error: 'Description must be 1 to 1000 characters.',
     };
   }
+
+  const hasLat = input.latitude !== undefined && input.latitude !== null;
+  const hasLng = input.longitude !== undefined && input.longitude !== null;
+  const point = { lat: Number(input.latitude), lng: Number(input.longitude) };
+  if (!hasLat || !hasLng || !Number.isFinite(point.lat) || !Number.isFinite(point.lng)) {
+    return { ok: false, error: 'Please tap the map to mark where the item was.' };
+  }
+  if (!isOnCampus(point)) {
+    return { ok: false, error: 'Please drop the map pin somewhere on campus.' };
+  }
+  const latitude = point.lat;
+  const longitude = point.lng;
 
   const rawPhotos = input.photos ?? [];
   if (rawPhotos.length > MAX_PHOTOS) {
@@ -109,9 +121,11 @@ export async function createItem(
           type,
           title,
           category: input.category,
-          location: input.location,
+          location,
           description,
           owner,
+          latitude,
+          longitude,
         },
       });
 
