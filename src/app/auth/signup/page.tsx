@@ -42,28 +42,43 @@ const SignUp = () => {
   });
 
   const [signUpError, setSignUpError] = useState('');
+  const [createdEmail, setCreatedEmail] = useState('');
+  const [busy, setBusy] = useState(false);
 
   const onSubmit = async (data: SignUpForm) => {
     // console.log(JSON.stringify(data, null, 2));
+    setBusy(true);
+    setSignUpError('');
     const result = await createUser(data);
     if (result?.error) {
       setSignUpError(result.error);
+      setBusy(false);
       return;
     }
-    // After creating, sign in and go to the dashboard
-    await signIn('credentials', { callbackUrl: '/dashboard', ...data });
+    // show the confirmation for a moment, then sign in and go to the dashboard
+    setCreatedEmail(data.email.trim());
+    await new Promise((resolve) => { setTimeout(resolve, 1500); });
+    await signIn('credentials', { callbackUrl: '/dashboard', email: data.email.trim(), password: data.password });
   };
 
   return (
     <main>
       <Container>
         <Row className="justify-content-center">
-          <Col xs={5}>
+          <Col xs={12} md={7} lg={5}>
             <h1 className="text-center">Sign Up</h1>
             <Card>
               <Card.Body>
                 <Form onSubmit={handleSubmit(onSubmit)}>
                   {signUpError && <div className="alert alert-danger" id="signup-error">{signUpError}</div>}
+                  {createdEmail && (
+                    <div className="alert alert-success" id="signup-success">
+                      Account created for
+                      {' '}
+                      <b>{createdEmail}</b>
+                      ! Signing you in...
+                    </div>
+                  )}
                   <Form.Group className="form-group">
                     <Form.Label>UH Email</Form.Label>
                     <input
@@ -96,8 +111,8 @@ const SignUp = () => {
                   <Form.Group className="form-group py-3">
                     <Row>
                       <Col>
-                        <Button type="submit" className="btn btn-primary">
-                          Register
+                        <Button type="submit" className="btn btn-primary" disabled={busy}>
+                          {busy ? 'Creating account...' : 'Register'}
                         </Button>
                       </Col>
                       <Col>
@@ -111,6 +126,7 @@ const SignUp = () => {
               </Card.Body>
               <Card.Footer>
                 Already have an account?
+                {' '}
                 <a href="/auth/signin">Sign in</a>
               </Card.Footer>
             </Card>
