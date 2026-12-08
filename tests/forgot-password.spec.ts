@@ -11,6 +11,7 @@ test('forgot password: email link lets you set a new password', async ({ page })
   await page.locator('input[name="password"]').fill('oldpass1');
   await page.locator('input[name="confirmPassword"]').fill('oldpass1');
   await page.getByRole('button', { name: 'Register' }).click();
+  await expect(page.locator('#signup-success')).toContainText('Account created');
   await expect(page).toHaveURL(/dashboard/, { timeout: 15000 });
   await page.context().clearCookies();
 
@@ -64,4 +65,27 @@ test('sign up only accepts @hawaii.edu emails', async ({ page }) => {
   await page.getByRole('button', { name: 'Register' }).click();
   await expect(page.getByText('Please use your @hawaii.edu email')).toBeVisible();
   await expect(page).toHaveURL(/signup/);
+});
+
+test('sign in says what went wrong', async ({ page }) => {
+  await page.goto('http://localhost:3000/auth/signin');
+  await page.waitForLoadState('networkidle');
+  const signInButton = page.getByRole('button', { name: 'Sign in', exact: true });
+
+  // no account
+  await page.locator('input[name="email"]').fill('nobody-here@hawaii.edu');
+  await page.locator('input[name="password"]').fill('whatever1');
+  await signInButton.click();
+  await expect(page.locator('#signin-error')).toHaveText('There is no account with that email.');
+
+  // wrong password
+  await page.locator('input[name="email"]').fill('john@foo.com');
+  await page.locator('input[name="password"]').fill('not-the-password');
+  await signInButton.click();
+  await expect(page.locator('#signin-error')).toContainText('Wrong password');
+
+  // right password goes to the dashboard
+  await page.locator('input[name="password"]').fill('changeme');
+  await signInButton.click();
+  await expect(page).toHaveURL(/dashboard/, { timeout: 15000 });
 });
