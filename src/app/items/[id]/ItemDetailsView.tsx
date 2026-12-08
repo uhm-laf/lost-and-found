@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { Container, Row, Col } from 'react-bootstrap';
 import { LocationMap } from '@/components/map/DynamicMaps';
+import { itemSpot } from '@/components/map/buildings';
 import styles from './ItemDetails.module.css';
 
 export type ItemDetails = {
@@ -42,6 +43,7 @@ const ItemDetailsView = ({ item }: { item: ItemDetails }) => {
   const [showContact, setShowContact] = useState(false);
   const { photos } = item;
   const isLost = item.type === 'lost';
+  const spot = itemSpot(item);
   const mailto = `mailto:${item.owner}?subject=${encodeURIComponent(`About your ${item.title} on UH Manoa Lost & Found`)}`;
 
   return (
@@ -91,10 +93,15 @@ const ItemDetailsView = ({ item }: { item: ItemDetails }) => {
               <h2 className={styles.sectionHeading}>Description</h2>
               <p className={styles.description}>{item.description}</p>
 
-              {item.latitude != null && item.longitude != null && (
+              {spot && (
                 <div className="mb-4">
                   <h2 className={styles.sectionHeading}>{isLost ? 'Last known location' : 'Where it was found'}</h2>
-                  <LocationMap point={{ lat: item.latitude, lng: item.longitude }} />
+                  <LocationMap point={spot.point} />
+                  {spot.approximate && (
+                    <p id="approximate-spot" className="small text-muted mt-2 mb-0">
+                      Approximate spot, based on the building name.
+                    </p>
+                  )}
                 </div>
               )}
 
