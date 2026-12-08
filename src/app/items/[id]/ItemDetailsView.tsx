@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { Container, Row, Col } from 'react-bootstrap';
+import { LocationMap } from '@/components/map/DynamicMaps';
 import styles from './ItemDetails.module.css';
 
 export type ItemDetails = {
@@ -14,6 +15,8 @@ export type ItemDetails = {
   description: string;
   owner: string;
   photos: string[];
+  latitude?: number | null;
+  longitude?: number | null;
 };
 
 /** "2 hours ago", "1 day ago", then the date after a week. */
@@ -87,6 +90,13 @@ const ItemDetailsView = ({ item }: { item: ItemDetails }) => {
               </p>
               <h2 className={styles.sectionHeading}>Description</h2>
               <p className={styles.description}>{item.description}</p>
+
+              {item.latitude != null && item.longitude != null && (
+                <div className="mb-4">
+                  <h2 className={styles.sectionHeading}>{isLost ? 'Last known location' : 'Where it was found'}</h2>
+                  <LocationMap point={{ lat: item.latitude, lng: item.longitude }} />
+                </div>
+              )}
 
               {showContact ? (
                 <div className={styles.contactBox}>

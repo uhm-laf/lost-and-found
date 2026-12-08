@@ -1,11 +1,14 @@
 'use client';
 
-import { useState, DragEvent, ChangeEvent, FormEvent } from 'react';
+import { useRef, useState, DragEvent, ChangeEvent, FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { Container, Form, Button, ButtonGroup, Alert, Card } from 'react-bootstrap';
-import { categories, locations, ItemType } from '@/lib/sampleItems';
+import { categories, ItemType } from '@/lib/sampleItems';
 import { createItem } from '@/lib/itemActions';
+import { LocationPicker } from '@/components/map/DynamicMaps';
+import type { LatLng } from '@/components/map/campus';
+import { lookupPlaceName } from '@/components/map/placeName';
 
 const MAX_PHOTOS = 3;
 
@@ -37,6 +40,31 @@ const ReportPage = () => {
   const { status } = useSession();
   const loggedOut = status === 'unauthenticated';
   const [photos, setPhotos] = useState<File[]>([]);
+  const [pin, setPin] = useState<LatLng | null>(null);
+  const [placeName, setPlaceName] = useState<string | null>(null);
+  const [lookingUp, setLookingUp] = useState(false);
+
+  const lookupTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lookupId = useRef(0);
+
+  /** Moves the pin (or removes it), then asks the map what's there after a short pause. */
+  const placePin = (point: LatLng | null) => {
+    setPin(point);
+    setPlaceName(null);
+    if (lookupTimer.current) clearTimeout(lookupTimer.current);
+    lookupId.current += 1;
+    const thisLookup = lookupId.current;
+    setLookingUp(point !== null);
+    if (!point) return;
+    lookupTimer.current = setTimeout(async () => {
+      const name = await lookupPlaceName(point);
+      // ignore answers for a pin that has moved since
+      if (thisLookup === lookupId.current) {
+        setPlaceName(name);
+        setLookingUp(false);
+      }
+    }, 600);
+  };
   const [photoError, setPhotoError] = useState('');
   const [dragging, setDragging] = useState(false);
 
@@ -64,7 +92,7 @@ const ReportPage = () => {
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
-    if (!form.checkValidity()) {
+    if (!form.checkValidity() || !pin) {
       setValidated(true);
       return;
     }
@@ -83,8 +111,10 @@ const ReportPage = () => {
       type: reportType,
       title: String(data.get('title') ?? ''),
       category: String(data.get('category') ?? ''),
-      location: String(data.get('location') ?? ''),
+      location: placeName ?? 'UH Manoa campus',
       description: String(data.get('description') ?? ''),
+      latitude: pin?.lat ?? null,
+      longitude: pin?.lng ?? null,
       photos: shrunkPhotos,
     });
     if (result.ok) {
@@ -147,15 +177,31 @@ const ReportPage = () => {
             <Form.Control.Feedback type="invalid">Please choose a category.</Form.Control.Feedback>
           </Form.Group>
 
-          <Form.Group className="mb-3" controlId="location">
-            <Form.Label>Last Seen Location</Form.Label>
-            <Form.Select required name="location" defaultValue="">
-              <option value="" disabled>Select a location</option>
-              {locations.map((l) => (
-                <option key={l}>{l}</option>
-              ))}
-            </Form.Select>
-            <Form.Control.Feedback type="invalid">Please choose a location.</Form.Control.Feedback>
+          <Form.Group className="mb-3">
+            <Form.Label>
+              {reportType === 'lost' ? 'Last known location' : 'Where you found it'}
+            </Form.Label>
+            <p className="text-muted small mb-2">
+              {pin
+                ? 'Pin placed. Drag it to adjust, or tap somewhere else on the map to move it.'
+                : `Tap roughly where you ${reportType === 'lost' ? 'last had it' : 'found it'}. It doesn't have to be exact.`}
+            </p>
+            <LocationPicker value={pin} onChange={placePin} />
+            {pin && (
+              <div className="d-flex align-items-center gap-3 mt-2">
+                <span id="pin-place" className="fw-semibold">
+                  📍 {lookingUp ? 'Finding the nearest building...' : (placeName ?? 'UH Manoa campus')}
+                </span>
+                <Button variant="link" size="sm" className="px-0" id="clear-pin" onClick={() => placePin(null)}>
+                  Remove pin
+                </Button>
+              </div>
+            )}
+            {validated && !pin && (
+              <div className="text-danger small mt-2" id="pin-required">
+                Please tap the map to mark {reportType === 'lost' ? 'where you last had it' : 'where you found it'}.
+              </div>
+            )}
           </Form.Group>
 
           <Form.Group className="mb-3" controlId="description">

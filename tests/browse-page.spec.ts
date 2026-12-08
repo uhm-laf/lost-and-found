@@ -32,7 +32,9 @@ test('Browse page shows items from the database, including new posts', async ({ 
 
     await page.locator('#itemTitle').fill(title);
     await page.locator('#category').selectOption('Keys');
-    await page.locator('#location').selectOption('Holmes Hall');
+    // tap the campus map to mark the location (replaces the old building dropdown)
+    await expect(page.locator('#location-picker')).toBeVisible({ timeout: 10000 });
+    await page.locator('#location-picker').click({ position: { x: 200, y: 150 } });
     await page.locator('#description').fill('Silver keys on a blue ring.');
 
     await page.locator('#report-submit').click();

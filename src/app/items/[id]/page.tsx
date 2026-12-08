@@ -40,6 +40,8 @@ const ItemDetailsPage = async ({ params }: { params: Promise<{ id: string }> }) 
         description: item.description,
         owner: item.owner,
         photos: item.photos,
+        latitude: item.latitude,
+        longitude: item.longitude,
       }}
     />
   );

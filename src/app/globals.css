@@ -111,3 +111,83 @@ h2,
 .laf-card {
   padding: 1.5rem;
 }
+
+/* Campus maps (Report page picker and Item Details) */
+.laf-map {
+  height: 320px;
+  width: 100%;
+  border-radius: 14px;
+  border: 1px solid var(--laf-border);
+  overflow: hidden;
+  z-index: 0;
+}
+.laf-map-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--laf-sage);
+  color: var(--laf-green);
+  font-weight: 600;
+}
+.laf-map-pin {
+  background: transparent;
+  border: none;
+}
+.laf-map-pin-dot {
+  display: block;
+  width: 30px;
+  height: 30px;
+  margin: 0 auto;
+  border-radius: 50% 50% 50% 0;
+  background: var(--laf-green);
+  border: 3px solid #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  transform: rotate(-45deg);
+  position: relative;
+}
+.laf-map-pin-dot::after {
+  content: '';
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--laf-gold);
+}
+.laf-map .leaflet-container,
+#location-picker {
+  position: relative;
+}
+.laf-map-center-button {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1000;
+  border: none;
+  border-radius: 999px;
+  padding: 0.35rem 0.9rem;
+  background: var(--laf-green);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.85rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+.laf-map-center-button:hover,
+.laf-map-center-button:focus-visible {
+  background: var(--laf-green-dark);
+}
+.laf-map-crosshair {
+  box-sizing: border-box;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border: 2px solid var(--laf-green);
+  border-radius: 50%;
+  z-index: 500;
+  pointer-events: none;
+  opacity: 0.6;
+}

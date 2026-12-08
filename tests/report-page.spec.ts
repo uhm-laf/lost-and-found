@@ -10,7 +10,9 @@ test('logged-in user can post an item from the Report page', async ({ getUserPag
   await page.getByRole('button', { name: 'I Found an Item' }).click();
   await page.locator('#itemTitle').fill(title);
   await page.locator('#category').selectOption('Other');
-  await page.locator('#location').selectOption('Campus Center');
+  // tap the campus map to mark the location (replaces the old building dropdown)
+  await expect(page.locator('#location-picker')).toBeVisible({ timeout: 10000 });
+  await page.locator('#location-picker').click({ position: { x: 200, y: 150 } });
   await page.locator('#description').fill('Black umbrella left by the front doors.');
 
   // Attach a small photo (a 64x48 green PNG)
