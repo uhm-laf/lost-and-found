@@ -191,3 +191,49 @@ h2,
   pointer-events: none;
   opacity: 0.6;
 }
+
+/* search box above the campus map on the Report page */
+.laf-place-search {
+  position: relative;
+}
+
+.laf-place-results {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 10;
+  background: #fff;
+  border: 1px solid rgba(27, 73, 57, 0.2);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.laf-place-result {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  padding: 0.6rem 0.9rem;
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+
+.laf-place-result:hover,
+.laf-place-result:focus {
+  background: #e8f1eb;
+}
+
+.laf-place-detail {
+  font-size: 0.8rem;
+  color: #6c757d;
+}
+
+.laf-place-empty {
+  padding: 0.6rem 0.9rem;
+  font-size: 0.9rem;
+  color: #6c757d;
+}

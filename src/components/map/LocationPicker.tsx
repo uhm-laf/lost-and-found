@@ -7,9 +7,22 @@ import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from 'react-lea
 import { CAMPUS_BOUNDS, CAMPUS_CENTER, LatLng } from './campus';
 import { lafPin } from './pin';
 
+/** A place to fly the map to (from the search box). `n` changes each time, so picking the same place again still flies. */
+export type MapFocus = { point: LatLng; n: number } | null;
+
 type Props = {
   value: LatLng | null;
   onChange: (point: LatLng) => void;
+  focus?: MapFocus;
+};
+
+/** Flies the map to a place picked in the search box. */
+const FlyToFocus = ({ focus }: { focus: MapFocus }) => {
+  const map = useMap();
+  useEffect(() => {
+    if (focus) map.flyTo(focus.point, 18, { duration: 0.8 });
+  }, [focus, map]);
+  return null;
 };
 
 /** Listens for taps on the map and moves the pin there. */
@@ -47,7 +60,7 @@ const PinCenterButton = ({ onChange }: { onChange: (point: LatLng) => void }) =>
 };
 
 /** Campus map for the Report page: tap to drop a pin, drag the pin to adjust it. Load it through DynamicMaps. */
-const LocationPicker = ({ value, onChange }: Props) => (
+const LocationPicker = ({ value, onChange, focus = null }: Props) => (
   <MapContainer
     id="location-picker"
     className="laf-map"
@@ -66,6 +79,7 @@ const LocationPicker = ({ value, onChange }: Props) => (
     />
     <ClickToPin onChange={onChange} />
     <PinCenterButton onChange={onChange} />
+    <FlyToFocus focus={focus} />
     <span className="laf-map-crosshair" aria-hidden="true" />
     {value && (
       <Marker

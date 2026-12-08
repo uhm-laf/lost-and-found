@@ -1,4 +1,5 @@
 import type { LatLng } from './campus';
+import { friendlyPlaceName } from './parking';
 
 /** The campus itself is too vague to be useful as a place name, so skip it. */
 const TOO_GENERAL = /university of hawai/i;
@@ -18,7 +19,7 @@ export async function lookupPlaceName({ lat, lng }: LatLng): Promise<string | nu
     const named = [data.name, address.building, address.amenity, address.leisure].find(
       (value) => typeof value === 'string' && value.trim() !== '' && !TOO_GENERAL.test(value),
     );
-    if (named) return named.trim().slice(0, 100);
+    if (named) return friendlyPlaceName(named.trim()).slice(0, 100);
     if (typeof address.road === 'string' && address.road.trim() !== '') return `Near ${address.road.trim()}`.slice(0, 100);
     return null;
   } catch {
