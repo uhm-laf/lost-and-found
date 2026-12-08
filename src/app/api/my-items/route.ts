@@ -31,6 +31,7 @@ export async function GET() {
         postedAt: true,
         status: true,
         photos: true,
+        reward: true,
       },
     });
 

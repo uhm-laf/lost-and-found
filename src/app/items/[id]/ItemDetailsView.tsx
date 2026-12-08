@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Container, Row, Col } from 'react-bootstrap';
 import { LocationMap } from '@/components/map/DynamicMaps';
 import { itemSpot } from '@/components/map/buildings';
+import RewardBadge from '@/components/RewardBadge';
 import styles from './ItemDetails.module.css';
 
 export type ItemDetails = {
@@ -18,6 +19,7 @@ export type ItemDetails = {
   photos: string[];
   latitude?: number | null;
   longitude?: number | null;
+  reward?: number | null;
 };
 
 /** "2 hours ago", "1 day ago", then the date after a week. */
@@ -83,7 +85,13 @@ const ItemDetailsView = ({ item }: { item: ItemDetails }) => {
               <span className={`${styles.badge} ${isLost ? styles.badgeLost : styles.badgeFound}`}>
                 {isLost ? 'Lost' : 'Found'}
               </span>
+              <RewardBadge reward={item.reward} className="ms-2 align-middle" />
               <h1 className={styles.title}>{item.title}</h1>
+              {item.reward ? (
+                <p className="laf-reward-note">
+                  The owner is offering a ${item.reward} reward, paid in person when the item is returned.
+                </p>
+              ) : null}
               <p className={styles.meta}>
                 <span className={styles.metaLabel}>Location:</span> {item.location}
               </p>

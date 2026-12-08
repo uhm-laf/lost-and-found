@@ -42,6 +42,7 @@ const ItemDetailsPage = async ({ params }: { params: Promise<{ id: string }> }) 
         photos: item.photos,
         latitude: item.latitude,
         longitude: item.longitude,
+        reward: item.reward,
       }}
     />
   );

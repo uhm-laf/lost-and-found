@@ -14,6 +14,8 @@ export type NewItemInput = {
   /** Spot picked on the campus map (required). */
   latitude?: number | null;
   longitude?: number | null;
+  /** Reward in whole dollars for a lost item (optional, 1 to 1000). Paid in person, not through the site. */
+  reward?: number | null;
   /** Up to 3 photos as data URLs (e.g. 'data:image/jpeg;base64,...'), already shrunk by the Report page. */
   photos?: string[];
 };
@@ -103,6 +105,14 @@ export async function createItem(
   }
   const latitude = point.lat;
   const longitude = point.lng;
+  let reward: number | null = null;
+  if (input.reward !== undefined && input.reward !== null) {
+    if (type !== 'lost') return { ok: false, error: 'Only lost items can offer a reward.' };
+    if (!Number.isInteger(input.reward) || input.reward < 1 || input.reward > 1000) {
+      return { ok: false, error: 'Reward must be a whole dollar amount from $1 to $1000.' };
+    }
+    reward = input.reward;
+  }
 
   const rawPhotos = input.photos ?? [];
   if (rawPhotos.length > MAX_PHOTOS) {
@@ -126,6 +136,7 @@ export async function createItem(
           owner,
           latitude,
           longitude,
+          reward,
         },
       });
 

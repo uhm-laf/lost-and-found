@@ -13,11 +13,34 @@ const samplePhotos: Record<string, string[]> = {
   'Car Keys': ['/images/items/keys.jpg'],
 };
 
+/** Rewards the owners of some sample lost items are offering (whole dollars, paid in person). */
+const sampleRewards: Record<string, number> = {
+  'AirPods (Gen 3)': 20,
+  Backpack: 30,
+  'Car Keys': 25,
+  'ICS 314 Notebook': 10,
+};
+
+/** Gives the sample lost items their rewards if they don't have one yet (safe to run again). */
+async function seedRewards() {
+  for (const item of sampleItems) {
+    const reward = sampleRewards[item.title];
+    if (item.type === 'lost' && reward) {
+      const updated = await prisma.item.updateMany({
+        where: { title: item.title, owner: item.owner, type: 'lost', reward: null },
+        data: { reward },
+      });
+      if (updated.count > 0) console.log(`  Adding $${reward} reward to: ${item.title}`);
+    }
+  }
+}
+
 /** Load the sample lost and found items, but only into an empty Item table. */
 async function seedItems() {
   const existing = await prisma.item.count();
   if (existing > 0) {
     console.log(`  Items already in the database (${existing}), skipping sample items`);
+    await seedRewards();
     return;
   }
   for (const item of sampleItems) {
@@ -33,6 +56,7 @@ async function seedItems() {
         status: item.status,
         owner: item.owner,
         photos: samplePhotos[item.title] ?? item.photos,
+        reward: item.type === 'lost' ? (sampleRewards[item.title] ?? null) : null,
       },
     });
   }

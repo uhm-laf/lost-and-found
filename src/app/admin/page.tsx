@@ -34,6 +34,7 @@ const AdminPage = async () => {
                   <th>Location</th>
                   <th>Posted</th>
                   <th>Posted by</th>
+                  <th>Reward</th>
                   <th>Status</th>
                 </tr>
               </thead>
@@ -47,6 +48,7 @@ const AdminPage = async () => {
                     <td>{item.location}</td>
                     <td>{formatDate(item.postedAt)}</td>
                     <td>{item.owner}</td>
+                    <td>{item.reward ? `$${item.reward}` : ''}</td>
                     <td>
                       <Badge bg={item.status === 'active' ? 'success' : 'secondary'} className="text-capitalize">
                         {item.status}

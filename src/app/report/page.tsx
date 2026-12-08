@@ -3,7 +3,7 @@
 import { useRef, useState, DragEvent, ChangeEvent, FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
-import { Container, Form, Button, ButtonGroup, Alert, Card } from 'react-bootstrap';
+import { Container, Form, Button, ButtonGroup, Alert, Card, InputGroup } from 'react-bootstrap';
 import { categories, ItemType } from '@/lib/sampleItems';
 import { createItem } from '@/lib/itemActions';
 import { LocationPicker } from '@/components/map/DynamicMaps';
@@ -126,6 +126,9 @@ const ReportPage = () => {
       description: String(data.get('description') ?? ''),
       latitude: pin?.lat ?? null,
       longitude: pin?.lng ?? null,
+      reward: reportType === 'lost' && String(data.get('reward') ?? '').trim() !== ''
+        ? Number(data.get('reward'))
+        : null,
       photos: shrunkPhotos,
     });
     if (result.ok) {
@@ -228,6 +231,19 @@ const ReportPage = () => {
             />
             <Form.Control.Feedback type="invalid">Please add a description.</Form.Control.Feedback>
           </Form.Group>
+
+          {reportType === 'lost' && (
+            <Form.Group className="mb-3" controlId="reward">
+              <Form.Label>Offer a reward (optional)</Form.Label>
+              <InputGroup>
+                <InputGroup.Text>$</InputGroup.Text>
+                <Form.Control name="reward" type="number" min={1} max={1000} step={1} placeholder="e.g. 20" />
+              </InputGroup>
+              <Form.Text muted>
+                Paid in person when your item is returned. LaF does not handle payments.
+              </Form.Text>
+            </Form.Group>
+          )}
 
           <Form.Group className="mb-4">
             <Form.Label>Photos</Form.Label>

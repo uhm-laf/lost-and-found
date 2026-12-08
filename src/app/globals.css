@@ -237,3 +237,29 @@ h2,
   font-size: 0.9rem;
   color: #6c757d;
 }
+
+/* Reward offered for a lost item (gold accent) */
+.laf-reward-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  background: var(--laf-gold);
+  color: #2b1d05;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.laf-reward-card {
+  outline: 3px solid var(--laf-gold);
+  outline-offset: -3px;
+}
+.laf-reward-note {
+  background: #fbf1df;
+  border-left: 4px solid var(--laf-gold);
+  border-radius: 8px;
+  padding: 0.6rem 0.85rem;
+  font-weight: 600;
+}
