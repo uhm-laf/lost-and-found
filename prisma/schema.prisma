@@ -125,3 +125,16 @@ model SavedItem {
   // speed up saved item lookups
   @@index([userEmail])
 }
+
+// ---------- forgot password ----------
+
+// one-time links emailed to reset a password; only a hash of the link's secret is stored
+model PasswordResetToken {
+  id        Int      @id @default(autoincrement())
+  email     String
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([email])
+}
