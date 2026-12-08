@@ -9,6 +9,9 @@ import { createItem } from '@/lib/itemActions';
 import { LocationPicker } from '@/components/map/DynamicMaps';
 import type { LatLng } from '@/components/map/campus';
 import { lookupPlaceName } from '@/components/map/placeName';
+import type { MapFocus } from '@/components/map/LocationPicker';
+import PlaceSearch from '@/components/map/PlaceSearch';
+import type { PlaceResult } from '@/components/map/searchPlaces';
 
 const MAX_PHOTOS = 3;
 
@@ -43,19 +46,21 @@ const ReportPage = () => {
   const [pin, setPin] = useState<LatLng | null>(null);
   const [placeName, setPlaceName] = useState<string | null>(null);
   const [lookingUp, setLookingUp] = useState(false);
+  const [mapFocus, setMapFocus] = useState<MapFocus>(null);
 
   const lookupTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lookupId = useRef(0);
 
   /** Moves the pin (or removes it), then asks the map what's there after a short pause. */
-  const placePin = (point: LatLng | null) => {
+  const placePin = (point: LatLng | null, knownName: string | null = null) => {
     setPin(point);
-    setPlaceName(null);
+    setPlaceName(knownName);
     if (lookupTimer.current) clearTimeout(lookupTimer.current);
     lookupId.current += 1;
     const thisLookup = lookupId.current;
-    setLookingUp(point !== null);
-    if (!point) return;
+    // a place picked from the search box already has its name
+    setLookingUp(point !== null && knownName === null);
+    if (!point || knownName !== null) return;
     lookupTimer.current = setTimeout(async () => {
       const name = await lookupPlaceName(point);
       // ignore answers for a pin that has moved since
@@ -64,6 +69,12 @@ const ReportPage = () => {
         setLookingUp(false);
       }
     }, 600);
+  };
+
+  /** A place picked in the search box: fly there and drop the pin on it. */
+  const pickPlace = (place: PlaceResult & { point: LatLng }) => {
+    placePin(place.point, place.name);
+    setMapFocus((old) => ({ point: place.point, n: (old?.n ?? 0) + 1 }));
   };
   const [photoError, setPhotoError] = useState('');
   const [dragging, setDragging] = useState(false);
@@ -184,9 +195,10 @@ const ReportPage = () => {
             <p className="text-muted small mb-2">
               {pin
                 ? 'Pin placed. Drag it to adjust, or tap somewhere else on the map to move it.'
-                : `Tap roughly where you ${reportType === 'lost' ? 'last had it' : 'found it'}. It doesn't have to be exact.`}
+                : `Search for a building or parking zone, or tap roughly where you ${reportType === 'lost' ? 'last had it' : 'found it'}. It doesn't have to be exact.`}
             </p>
-            <LocationPicker value={pin} onChange={placePin} />
+            <PlaceSearch onPick={pickPlace} />
+            <LocationPicker value={pin} onChange={placePin} focus={mapFocus} />
             {pin && (
               <div className="d-flex align-items-center gap-3 mt-2">
                 <span id="pin-place" className="fw-semibold">

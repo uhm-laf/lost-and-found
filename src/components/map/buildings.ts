@@ -1,20 +1,25 @@
 import type { LatLng } from './campus';
 
 /**
- * Rough map spots for the building names from the old location dropdown.
- * Items posted before the campus map existed only have a building name,
- * so their details page drops the pin here instead of showing no map.
+ * Rough map spots for common campus places. Used two ways:
+ *  - items posted before the campus map only have a building name, so their page pins it here
+ *  - the Report page search box shows these first, before asking the map service
  */
-export const buildingSpots: Record<string, LatLng> = {
-  'hamilton library': { lat: 21.30056, lng: -157.81611 },
-  'sinclair library': { lat: 21.2985, lng: -157.8214 },
-  'campus center': { lat: 21.2984, lng: -157.8195 },
-  'warrior recreation center': { lat: 21.2980, lng: -157.8184 },
-  'bachman lawn': { lat: 21.2978, lng: -157.8205 },
-  'post building': { lat: 21.2978, lng: -157.8163 },
-  'holmes hall': { lat: 21.2970, lng: -157.8158 },
-  'art building': { lat: 21.2993, lng: -157.8163 },
-};
+export const campusPlaces: { name: string; point: LatLng }[] = [
+  { name: 'Hamilton Library', point: { lat: 21.30056, lng: -157.81611 } },
+  { name: 'Sinclair Library', point: { lat: 21.2985, lng: -157.8214 } },
+  { name: 'Campus Center', point: { lat: 21.2984, lng: -157.8195 } },
+  { name: 'Warrior Recreation Center', point: { lat: 21.2980, lng: -157.8184 } },
+  { name: 'Bachman Lawn', point: { lat: 21.2978, lng: -157.8205 } },
+  { name: 'POST Building', point: { lat: 21.2978, lng: -157.8163 } },
+  { name: 'Holmes Hall', point: { lat: 21.2970, lng: -157.8158 } },
+  { name: 'Art Building', point: { lat: 21.2993, lng: -157.8163 } },
+];
+
+/** Same spots, looked up by lowercase name. */
+export const buildingSpots: Record<string, LatLng> = Object.fromEntries(
+  campusPlaces.map((place) => [place.name.toLowerCase(), place.point]),
+);
 
 /** The spot to pin for an item: its exact pin if it has one, otherwise its building. */
 export function itemSpot(item: {
