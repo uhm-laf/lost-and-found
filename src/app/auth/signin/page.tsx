@@ -1,7 +1,9 @@
 'use client';
 
+import { Suspense } from 'react';
 import { signIn } from 'next-auth/react'; // v5 compatible
 import { Button, Card, Col, Container, Form, Row } from 'react-bootstrap';
+import ResetNotice from './ResetNotice';
 
 /** The sign in page. */
 const SignIn = () => {
@@ -26,6 +28,9 @@ const SignIn = () => {
         <Row className="justify-content-center">
           <Col xs={5}>
             <h1 className="text-center">Sign In</h1>
+            <Suspense fallback={null}>
+              <ResetNotice />
+            </Suspense>
             <Card>
               <Card.Body>
                 <Form method="post" onSubmit={handleSubmit}>
@@ -37,6 +42,9 @@ const SignIn = () => {
                     <Form.Label>Password</Form.Label>
                     <input name="password" type="password" className="form-control" />
                   </Form.Group>
+                  <div className="text-end small mt-1">
+                    <a href="/auth/forgot-password" id="forgot-password-link">Forgot password?</a>
+                  </div>
                   <Button type="submit" className="mt-3">
                     Signin
                   </Button>

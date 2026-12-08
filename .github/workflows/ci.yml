@@ -32,6 +32,8 @@ jobs:
       AUTH_URL: http://localhost:3000
       PLAYWRIGHT_TEST_BASE_URL: http://localhost:3000
       NODE_ENV: test
+      # no email account in CI, so the forgot-password page shows the reset link instead of emailing it
+      RESET_LINK_ON_PAGE: 'true'
     
     steps:
       - uses: actions/checkout@v4

@@ -5,7 +5,9 @@ import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as Yup from 'yup';
 import { Card, Col, Container, Button, Form, Row } from 'react-bootstrap';
+import { useState } from 'react';
 import { createUser } from '@/lib/dbActions';
+import { isSchoolEmail } from '@/lib/schoolEmail';
 
 type SignUpForm = {
   email: string;
@@ -17,7 +19,10 @@ type SignUpForm = {
 /** The sign up page. */
 const SignUp = () => {
   const validationSchema = Yup.object().shape({
-    email: Yup.string().required('Email is required').email('Email is invalid'),
+    email: Yup.string()
+      .required('Email is required')
+      .email('Email is invalid')
+      .test('school-email', 'Please use your @hawaii.edu email', (value) => !!value && isSchoolEmail(value)),
     password: Yup.string()
       .required('Password is required')
       .min(6, 'Password must be at least 6 characters')
@@ -36,9 +41,15 @@ const SignUp = () => {
     resolver: yupResolver(validationSchema),
   });
 
+  const [signUpError, setSignUpError] = useState('');
+
   const onSubmit = async (data: SignUpForm) => {
     // console.log(JSON.stringify(data, null, 2));
-    await createUser(data);
+    const result = await createUser(data);
+    if (result?.error) {
+      setSignUpError(result.error);
+      return;
+    }
     // After creating, sign in and go to the dashboard
     await signIn('credentials', { callbackUrl: '/dashboard', ...data });
   };
@@ -52,10 +63,12 @@ const SignUp = () => {
             <Card>
               <Card.Body>
                 <Form onSubmit={handleSubmit(onSubmit)}>
+                  {signUpError && <div className="alert alert-danger" id="signup-error">{signUpError}</div>}
                   <Form.Group className="form-group">
-                    <Form.Label>Email</Form.Label>
+                    <Form.Label>UH Email</Form.Label>
                     <input
                       type="text"
+                      placeholder="you@hawaii.edu"
                       {...register('email')}
                       className={`form-control ${errors.email ? 'is-invalid' : ''}`}
                     />
