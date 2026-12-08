@@ -71,6 +71,8 @@ model Item {
   // exact spot picked on the campus map (optional)
   latitude  Float?
   longitude Float?
+  // reward in whole dollars the owner offers for a lost item (paid in person, trust based); null = no reward
+  reward Int?
 }
 
 // uploaded report photos stored in the database

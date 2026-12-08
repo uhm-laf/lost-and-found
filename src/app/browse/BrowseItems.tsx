@@ -13,6 +13,7 @@ import {
   Row,
 } from 'react-bootstrap';
 import type { Item } from '@prisma/client';
+import RewardBadge from '@/components/RewardBadge';
 import {
   categories,
   locations,
@@ -167,13 +168,15 @@ const BrowseItems = ({ items }: { items: Item[] }) => {
           (location === 'all' || item.location === location)
         );
       })
-      .sort((a, b) =>
-        sort === 'newest'
-          ? new Date(b.postedAt).getTime() -
-            new Date(a.postedAt).getTime()
-          : new Date(a.postedAt).getTime() -
-            new Date(b.postedAt).getTime(),
-      );
+      .sort((a, b) => {
+        if (sort === 'reward') {
+          const byReward = (b.reward ?? 0) - (a.reward ?? 0);
+          if (byReward !== 0) return byReward;
+        }
+        return sort === 'oldest'
+          ? new Date(a.postedAt).getTime() - new Date(b.postedAt).getTime()
+          : new Date(b.postedAt).getTime() - new Date(a.postedAt).getTime();
+      });
   }, [items, search, type, category, location, sort]);
 
   // include categories found in real database listings
@@ -318,6 +321,7 @@ const BrowseItems = ({ items }: { items: Item[] }) => {
             >
               <option value="newest">Sort: Newest</option>
               <option value="oldest">Sort: Oldest</option>
+              <option value="reward">Sort: Highest reward</option>
             </Form.Select>
           </Col>
         </Row>
@@ -357,7 +361,7 @@ const BrowseItems = ({ items }: { items: Item[] }) => {
                 sm={6}
                 lg={3}
               >
-                <Card className="h-100 shadow-sm border-0">
+                <Card className={`h-100 shadow-sm border-0 ${item.reward ? 'laf-reward-card' : ''}`}>
                   {/* item photo and bookmark button */}
                   <div
                     className="d-flex align-items-center justify-content-center overflow-hidden"
@@ -463,6 +467,7 @@ const BrowseItems = ({ items }: { items: Item[] }) => {
                     >
                       {item.type === 'found' ? 'Found' : 'Lost'}
                     </Badge>
+                    <RewardBadge reward={item.reward} className="ms-2" />
 
                     {/* only the title has the view item label */}
                     <Link

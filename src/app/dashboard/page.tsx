@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
+import RewardBadge from '@/components/RewardBadge';
 import Link from 'next/link';
 import {
   Bell,
@@ -31,6 +32,7 @@ type Post = {
   date: string;
   status: 'Active' | 'Resolved';
   image: string;
+  reward: number | null;
 };
 
 // item information received from the database
@@ -42,6 +44,7 @@ type DatabaseItem = {
   postedAt: string;
   status: 'active' | 'resolved';
   photos: string[];
+  reward: number | null;
 };
 
 // notification information displayed on the dashboard
@@ -162,6 +165,7 @@ export default function DashboardPage() {
             item.photos.find((photo) =>
               photo.startsWith('/images/items/'),
             ) || '/images/items/no-image.svg',
+          reward: item.reward,
         }));
 
         if (!cancelled) {
@@ -760,6 +764,7 @@ export default function DashboardPage() {
                           </p>
 
                           <h3>{post.name}</h3>
+                          <RewardBadge reward={post.reward} className="mb-2" />
 
                           <p className={styles.itemLocation}>
                             <GeoAlt size={14} />
