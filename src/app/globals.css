@@ -263,3 +263,295 @@ h2,
   padding: 0.6rem 0.85rem;
   font-weight: 600;
 }
+
+/* ===================================================================
+   Persona-style Report panel (slides out from the navbar's Report link)
+   Colors: UH green with harsh black and white, like a Persona menu.
+   =================================================================== */
+:root {
+  --laf-ink: #0b0b0b;
+  --laf-snap: cubic-bezier(0.16, 1, 0.3, 1); /* fast start, hard stop */
+}
+
+/* The slash that sweeps across the screen when the panel opens */
+.laf-slash {
+  position: fixed;
+  inset: 0;
+  z-index: 1060;
+  pointer-events: none;
+  overflow: hidden;
+  animation: laf-slash-done 0.45s linear forwards;
+}
+
+.laf-slash span {
+  position: absolute;
+  top: -20%;
+  height: 140%;
+  transform: translateX(110vw) skewX(-24deg);
+  animation: laf-slash-sweep 0.42s var(--laf-snap) forwards;
+}
+
+.laf-slash-black {
+  width: 34vw;
+  background: var(--laf-ink);
+}
+
+.laf-slash-green {
+  width: 9vw;
+  margin-left: 30vw;
+  background: var(--laf-green);
+  animation-delay: 0.03s !important;
+}
+
+@keyframes laf-slash-sweep {
+  to {
+    transform: translateX(-60vw) skewX(-24deg);
+  }
+}
+
+@keyframes laf-slash-done {
+  to {
+    opacity: 1;
+  }
+}
+
+/* The panel itself */
+.laf-report-panel.offcanvas {
+  --bs-offcanvas-width: min(620px, 100vw);
+  --bs-offcanvas-transition: transform 0.32s var(--laf-snap);
+  background: var(--laf-cream);
+  border-left: 0 !important;
+}
+
+@media (min-width: 576px) {
+  /* slanted left edge */
+  .laf-report-panel.offcanvas {
+    clip-path: polygon(40px 0, 100% 0, 100% 100%, 0 100%);
+  }
+
+  .laf-report-panel .laf-report-panel-body,
+  .laf-report-panel .laf-report-panel-header {
+    padding-left: 3.25rem;
+  }
+}
+
+.laf-report-panel-header {
+  position: relative;
+  overflow: hidden;
+  background: var(--laf-ink);
+  color: #fff;
+  padding: 1.4rem 1.5rem;
+  align-items: center;
+}
+
+/* green and white slashes behind the title */
+.laf-report-panel-header::before,
+.laf-report-panel-header::after {
+  content: '';
+  position: absolute;
+  top: -10px;
+  bottom: -10px;
+  transform: skewX(-22deg);
+  pointer-events: none;
+}
+
+.laf-report-panel-header::before {
+  right: 70px;
+  width: 120px;
+  background: var(--laf-green);
+}
+
+.laf-report-panel-header::after {
+  right: 48px;
+  width: 10px;
+  background: #fff;
+}
+
+.laf-report-panel-header .offcanvas-title {
+  position: relative;
+  z-index: 1;
+  font-family: inherit;
+}
+
+.laf-report-panel-title {
+  display: block;
+  color: #fff;
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.laf-report-panel-sub {
+  display: block;
+  margin-top: 0.2rem;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.laf-report-panel-close {
+  position: relative;
+  z-index: 1;
+  margin-left: auto;
+}
+
+.laf-report-panel-body {
+  padding: 1.5rem;
+}
+
+/* striped dark backdrop behind the panel */
+.laf-report-backdrop.offcanvas-backdrop {
+  background: repeating-linear-gradient(-55deg, rgba(23, 73, 54, 0.55) 0 16px, transparent 16px 44px), #000;
+}
+
+.laf-report-backdrop.offcanvas-backdrop.show {
+  opacity: 0.72;
+}
+
+/* after posting, the panel flies off across the whole screen */
+.laf-report-panel--sent.offcanvas {
+  animation: laf-fly-off 0.45s cubic-bezier(0.6, 0, 0.9, 0.4) forwards;
+}
+
+@keyframes laf-fly-off {
+  0% {
+    transform: translateX(0);
+  }
+
+  18% {
+    transform: translateX(28px);
+  }
+
+  100% {
+    transform: translateX(-135vw) skewX(-8deg);
+  }
+}
+
+/* Floating Report button: bottom-right corner of every page, follows you as you scroll */
+.laf-report-fab {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 1030;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 1.3rem 0.55rem 0.55rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--laf-ink);
+  color: #fff;
+  font-weight: 800;
+  font-size: 1.05rem;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+  transition: transform 0.15s var(--laf-snap), background-color 0.15s;
+}
+
+.laf-report-fab-plus {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 50%;
+  background: var(--laf-green);
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.laf-report-fab:hover,
+.laf-report-fab:focus-visible {
+  background: var(--laf-green);
+  transform: translateY(-3px);
+}
+
+.laf-report-fab:hover .laf-report-fab-plus,
+.laf-report-fab:focus-visible .laf-report-fab-plus {
+  background: var(--laf-ink);
+}
+
+@media (max-width: 575.98px) {
+  .laf-report-fab {
+    right: 1rem;
+    bottom: 1rem;
+  }
+}
+
+/* "Posted!" card in the corner after the panel flies off (sits above the Report button) */
+.laf-posted {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 5.5rem;
+  z-index: 1070;
+  max-width: 340px;
+  padding: 1.1rem 1.5rem 1.1rem 1.75rem;
+  background: var(--laf-ink);
+  color: #fff;
+  border-right: 8px solid var(--laf-green);
+  clip-path: polygon(16px 0, 100% 0, 100% 100%, 0 100%);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  animation: laf-posted-in 0.4s var(--laf-snap);
+}
+
+.laf-posted-title {
+  margin-bottom: 0.25rem;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.laf-posted-link {
+  display: inline-block;
+  padding: 0.35rem 0.9rem;
+  background: var(--laf-green);
+  color: #fff;
+  font-weight: 800;
+  text-decoration: none;
+  transform: skewX(-12deg);
+}
+
+.laf-posted-link:hover {
+  background: #fff;
+  color: var(--laf-ink);
+}
+
+.laf-posted-dismiss {
+  border: 0;
+  background: none;
+  color: #bbb;
+  text-decoration: underline;
+}
+
+@keyframes laf-posted-in {
+  from {
+    transform: translateX(120%) rotate(-4deg);
+  }
+}
+
+/* People who turn off animations in their device settings get no motion */
+@media (prefers-reduced-motion: reduce) {
+  .laf-slash {
+    display: none;
+  }
+
+  .laf-report-panel.offcanvas {
+    --bs-offcanvas-transition: none;
+  }
+
+  .laf-report-panel--sent.offcanvas {
+    animation: none;
+    opacity: 0;
+  }
+
+  .laf-posted {
+    animation: none;
+  }
+
+  .laf-report-fab {
+    transition: none;
+  }
+}
+
+/* leave room under the footer so the floating Report button never covers its text */
+.laf-footer {
+  padding-bottom: 5.5rem !important;
+}

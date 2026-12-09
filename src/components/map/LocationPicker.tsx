@@ -16,6 +16,16 @@ type Props = {
   focus?: MapFocus;
 };
 
+/** Re-measures the map once it has finished appearing (it may start inside a panel that's still sliding in). */
+const FitToBox = () => {
+  const map = useMap();
+  useEffect(() => {
+    const timer = setTimeout(() => map.invalidateSize(), 400);
+    return () => clearTimeout(timer);
+  }, [map]);
+  return null;
+};
+
 /** Flies the map to a place picked in the search box. */
 const FlyToFocus = ({ focus }: { focus: MapFocus }) => {
   const map = useMap();
@@ -80,6 +90,7 @@ const LocationPicker = ({ value, onChange, focus = null }: Props) => (
     <ClickToPin onChange={onChange} />
     <PinCenterButton onChange={onChange} />
     <FlyToFocus focus={focus} />
+    <FitToBox />
     <span className="laf-map-crosshair" aria-hidden="true" />
     {value && (
       <Marker

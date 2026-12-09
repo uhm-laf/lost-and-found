@@ -13,7 +13,7 @@ test('admin can log in and reach the admin page', async ({ getUserPage }) => {
   await expect(adminPage.getByRole('link', { name: 'UH Manoa Lost & Found' })).toBeVisible({ timeout: 5000 });
   await expect(adminPage.locator('#home-nav')).toBeVisible({ timeout: 5000 });
   await expect(adminPage.locator('#browse-nav')).toBeVisible({ timeout: 5000 });
-  await expect(adminPage.locator('#report-nav')).toBeVisible({ timeout: 5000 });
+  await expect(adminPage.locator('#report-fab')).toBeVisible({ timeout: 5000 });
   await expect(adminPage.locator('#dashboard-nav')).toBeVisible({ timeout: 5000 });
 
   // The admin page lists every post and every user
