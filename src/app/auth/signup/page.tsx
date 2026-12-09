@@ -69,7 +69,7 @@ const SignUp = () => {
             <h1 className="text-center">Sign Up</h1>
             <Card>
               <Card.Body>
-                <Form onSubmit={handleSubmit(onSubmit)}>
+                <Form method="post" onSubmit={handleSubmit(onSubmit)}>
                   {signUpError && <div className="alert alert-danger" id="signup-error">{signUpError}</div>}
                   {createdEmail && (
                     <div className="alert alert-success" id="signup-success">
@@ -87,7 +87,9 @@ const SignUp = () => {
                       {...register('email')}
                       className={`form-control ${errors.email ? 'is-invalid' : ''}`}
                     />
-                    <div className="invalid-feedback">{errors.email?.message}</div>
+                    {errors.email && (
+                      <div className="invalid-feedback d-block" id="signup-email-error">{errors.email.message}</div>
+                    )}
                   </Form.Group>
 
                   <Form.Group className="form-group">
@@ -97,7 +99,7 @@ const SignUp = () => {
                       {...register('password')}
                       className={`form-control ${errors.password ? 'is-invalid' : ''}`}
                     />
-                    <div className="invalid-feedback">{errors.password?.message}</div>
+                    {errors.password && <div className="invalid-feedback d-block">{errors.password.message}</div>}
                   </Form.Group>
                   <Form.Group className="form-group">
                     <Form.Label>Confirm Password</Form.Label>
@@ -106,7 +108,9 @@ const SignUp = () => {
                       {...register('confirmPassword')}
                       className={`form-control ${errors.confirmPassword ? 'is-invalid' : ''}`}
                     />
-                    <div className="invalid-feedback">{errors.confirmPassword?.message}</div>
+                    {errors.confirmPassword && (
+                      <div className="invalid-feedback d-block">{errors.confirmPassword.message}</div>
+                    )}
                   </Form.Group>
                   <Form.Group className="form-group py-3">
                     <Row>
