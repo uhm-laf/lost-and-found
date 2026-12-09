@@ -15,10 +15,15 @@ test('regular user can log in and use the navbar', async ({ getUserPage }) => {
     timeout: 5000,
   });
 
-  await customUserPage.locator('#report-nav').click();
+  // the floating Report button slides the Report panel out over the current page instead of changing pages
+  await customUserPage.waitForLoadState('networkidle'); // let the page finish loading before clicking
+  await customUserPage.locator('#report-fab').click();
   await expect(customUserPage.getByRole('heading', { name: 'Report a Lost or Found Item' })).toBeVisible({
     timeout: 5000,
   });
+  await expect(customUserPage).toHaveURL('http://localhost:3000/browse');
+  await customUserPage.locator('#report-panel-close').click();
+  await expect(customUserPage.locator('#report-panel')).toBeHidden();
 
   await customUserPage.locator('#dashboard-nav').click();
   await expect(customUserPage.getByRole('heading', { name: 'Dashboard' })).toBeVisible({ timeout: 5000 });

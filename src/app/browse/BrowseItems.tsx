@@ -238,9 +238,9 @@ const BrowseItems = ({ items }: { items: Item[] }) => {
           Browse Lost &amp; Found Items
         </h1>
 
-        {/* search and report button */}
+        {/* search */}
         <Row className="g-3 align-items-center mb-4">
-          <Col md={9}>
+          <Col md={12}>
             <Form.Control
               type="search"
               placeholder="🔍 Search by keyword (e.g., wallet, backpack...)"
@@ -251,14 +251,6 @@ const BrowseItems = ({ items }: { items: Item[] }) => {
             />
           </Col>
 
-          <Col md={3}>
-            <Link
-              href="/report"
-              className="btn btn-success btn-lg w-100"
-            >
-              + Report an Item
-            </Link>
-          </Col>
         </Row>
 
         {/* filters */}

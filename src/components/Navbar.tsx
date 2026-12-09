@@ -27,9 +27,6 @@ const NavBar: React.FC = () => {
             <Nav.Link id="browse-nav" href="/browse" active={pathName === '/browse'}>
               Browse
             </Nav.Link>
-            <Nav.Link id="report-nav" href="/report" active={pathName === '/report'}>
-              Report
-            </Nav.Link>
             <Nav.Link id="dashboard-nav" href="/dashboard" active={pathName === '/dashboard'}>
               Dashboard
             </Nav.Link>

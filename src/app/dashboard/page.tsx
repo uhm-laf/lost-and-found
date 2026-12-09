@@ -13,7 +13,6 @@ import {
   ChevronRight,
   Gear,
   GeoAlt,
-  PlusLg,
   Search,
   Trash3,
 } from 'react-bootstrap-icons';
@@ -548,24 +547,6 @@ export default function DashboardPage() {
             ))}
           </nav>
 
-          {/* helpful sidebar card */}
-          <div className={styles.helpCard}>
-            <div className={styles.helpEmoji}>
-              <BoxSeam size={24} />
-            </div>
-
-            <div>
-              <strong>Found something?</strong>
-              <p>Help someone get it back.</p>
-            </div>
-
-            <Link
-              href="/report"
-              aria-label="Report an item"
-            >
-              <ChevronRight size={17} />
-            </Link>
-          </div>
         </aside>
 
         {/* main dashboard content */}
@@ -609,14 +590,6 @@ export default function DashboardPage() {
                   </p>
 
                   <div className={styles.bannerButtons}>
-                    <Link
-                      href="/report"
-                      className={styles.primaryButton}
-                    >
-                      <PlusLg size={15} />
-                      Post an item
-                    </Link>
-
                     <Link
                       href="/browse"
                       className={styles.textLink}
@@ -714,16 +687,9 @@ export default function DashboardPage() {
                     <h3>No listings yet</h3>
 
                     <p>
-                      Report a lost or found item to create
-                      your first listing.
+                      Use the Report button in the bottom corner
+                      to create your first listing.
                     </p>
-
-                    <Link
-                      href="/report"
-                      className={styles.primaryButton}
-                    >
-                      Create a post
-                    </Link>
                   </div>
                 ) : (
                   <div className={styles.itemGrid}>

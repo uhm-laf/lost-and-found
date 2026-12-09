@@ -50,12 +50,6 @@ const Home = () => (
             Browse Items
           </Link>
 
-          <Link
-            href="/report"
-            className="btn btn-success btn-lg px-4 py-3 fw-semibold"
-          >
-            + Report an Item
-          </Link>
         </div>
       </div>
     </Container>
@@ -84,14 +78,14 @@ const Home = () => (
         </Col>
 
         <Col xs={12} md={4}>
-          <Link href="/report" className="d-block p-4 p-lg-5 bg-light rounded-4 shadow-sm h-100 text-decoration-none text-dark">
+          <div className="d-block p-4 p-lg-5 bg-light rounded-4 shadow-sm h-100 text-dark">
             <div className="display-5 mb-3">📋</div>
             <h3 className="h4 fw-semibold">Report Items</h3>
             <p className="text-muted mb-0">
               Quickly report an item you have lost or found.
             </p>
-          <span className="d-block mt-3 text-success fw-semibold">Report an Item →</span>
-          </Link>
+          <span className="d-block mt-3 text-success fw-semibold">Use the Report button in the corner ↘</span>
+          </div>
         </Col>
 
         <Col xs={12} md={4}>
