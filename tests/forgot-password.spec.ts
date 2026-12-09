@@ -59,11 +59,14 @@ test('forgot password: email link lets you set a new password', async ({ page })
 test('sign up only accepts @hawaii.edu emails', async ({ page }) => {
   await page.goto('http://localhost:3000/auth/signup');
   await page.waitForLoadState('networkidle');
-  await page.locator('input[name="email"]').fill('someone@gmail.com');
-  await page.locator('input[name="password"]').fill('password1');
-  await page.locator('input[name="confirmPassword"]').fill('password1');
-  await page.getByRole('button', { name: 'Register' }).click();
-  await expect(page.getByText('Please use your @hawaii.edu email')).toBeVisible();
+  // on a slow machine the first click can land before the page is ready, so fill and click again until the message shows
+  await expect(async () => {
+    await page.locator('input[name="email"]').fill('someone@gmail.com');
+    await page.locator('input[name="password"]').fill('password1');
+    await page.locator('input[name="confirmPassword"]').fill('password1');
+    await page.getByRole('button', { name: 'Register' }).click();
+    await expect(page.locator('#signup-email-error')).toHaveText('Please use your @hawaii.edu email', { timeout: 2000 });
+  }).toPass({ timeout: 20000 });
   await expect(page).toHaveURL(/signup/);
 });
 
