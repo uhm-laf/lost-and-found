@@ -105,7 +105,7 @@ export const ItemModalProvider = ({ children }: { children: ReactNode }) => {
 
     const start = transformOnto(card, popup);
     card.classList.add('laf-item-origin'); // the poster "lifts off" the page while its pop-up is open
-    popup.animate([{ transform: start, borderRadius: '6px' }, { transform: 'none' }], {
+    popup.animate([{ transform: start, borderRadius: '14px' }, { transform: 'none' }], {
       duration: 520,
       easing: SNAP,
     });
@@ -122,7 +122,7 @@ export const ItemModalProvider = ({ children }: { children: ReactNode }) => {
     if (!popup || !card || !card.isConnected || prefersReducedMotion()) return;
     const parts = popup.querySelectorAll<HTMLElement>('.laf-item-modal-head > *, .laf-item-modal-body');
     parts.forEach((part) => part.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, fill: 'forwards' }));
-    popup.animate([{ transform: 'none' }, { transform: transformOnto(card, popup), borderRadius: '6px', opacity: 0.85 }], {
+    popup.animate([{ transform: 'none' }, { transform: transformOnto(card, popup), borderRadius: '14px', opacity: 0.85 }], {
       duration: 300,
       easing: 'cubic-bezier(0.7, 0, 0.84, 0)',
       fill: 'forwards',
