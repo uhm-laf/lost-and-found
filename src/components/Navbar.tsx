@@ -17,12 +17,16 @@ const NavBar: React.FC = () => {
     <Navbar expand="lg" variant="dark" className="laf-navbar">
       <PopShapes />
       <Container>
+        {/* the logo always goes to the Home page */}
         <Navbar.Brand href="/" aria-label="UH Manoa Lost & Found" className="d-flex align-items-center py-0">
           <LafLogo size="small" variant="light" linked={false} />
         </Navbar.Brand>
         <Navbar.Toggle aria-controls="basic-navbar-nav" />
         <Navbar.Collapse id="basic-navbar-nav">
           <Nav className="ms-auto align-items-lg-center">
+            <Nav.Link id="welcome-nav" href="/welcome" active={pathName === '/welcome'}>
+              Welcome
+            </Nav.Link>
             <Nav.Link id="home-nav" href="/" active={pathName === '/'}>
               Home
             </Nav.Link>

@@ -945,3 +945,79 @@ h3,
   color: #fff;
   text-decoration: underline;
 }
+
+/* ===================================================================
+   Welcome (splash) page: the campus photo fills the screen under the navbar,
+   and the title, tagline and buttons rise in one after another.
+   =================================================================== */
+.laf-splash {
+  min-height: calc(100vh - 56px);
+  padding: 60px 20px;
+  background-image: linear-gradient(rgba(0, 45, 25, 0.75), rgba(0, 45, 25, 0.75)), url('/uh-manoa.jpg');
+  background-size: cover;
+  background-position: center;
+}
+.laf-splash-inner {
+  width: 100%;
+  max-width: 900px;
+}
+.laf-splash-title {
+  margin-bottom: 1.5rem;
+  font-size: clamp(2.4rem, 6vw, 4.6rem);
+  text-shadow: 3px 4px 0 rgba(0, 0, 0, 0.35);
+}
+.laf-splash-tagline {
+  max-width: 650px;
+  margin-bottom: 2rem;
+  font-size: clamp(1rem, 2.5vw, 1.4rem);
+  line-height: 1.7;
+}
+.laf-splash-title,
+.laf-splash-tagline,
+.laf-splash-buttons {
+  animation: laf-splash-rise 0.7s var(--laf-snap) both;
+}
+.laf-splash-tagline {
+  animation-delay: 0.12s;
+}
+.laf-splash-buttons {
+  animation-delay: 0.24s;
+}
+@keyframes laf-splash-rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .laf-splash-title,
+  .laf-splash-tagline,
+  .laf-splash-buttons {
+    animation: none;
+  }
+}
+
+/* Home page "How It Works" steps: the same green cards as Browse, without the hover pop */
+.laf-step-head {
+  font-size: 1.6rem;
+}
+.laf-step-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 120px;
+}
+.laf-step-icon img {
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.25));
+}
+.laf-step .laf-poster-meta {
+  min-height: 3em;
+  margin-bottom: 0.9rem !important;
+}
+a.laf-step:hover .laf-poster-call {
+  text-decoration: underline;
+}
