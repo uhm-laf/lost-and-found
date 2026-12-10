@@ -2,22 +2,19 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Image from 'next/image';
-import RewardBadge from '@/components/RewardBadge';
 import Link from 'next/link';
 import ItemLink from '@/components/item/ItemLink';
+import ItemCard from '@/components/item/ItemCard';
+import PageBanner from '@/components/PageBanner';
 import {
   Bell,
   Bookmark,
   BoxSeam,
   CheckCircle,
-  ChevronRight,
   Gear,
-  GeoAlt,
   Search,
   Trash3,
 } from 'react-bootstrap-icons';
-import LafLogo from '@/components/LafLogo';
 import styles from './dashboard.module.css';
 
 // dashboard sections
@@ -71,9 +68,21 @@ type DatabaseNotification = {
 type SavedItem = {
   id: number;
   name: string;
+  type: 'lost' | 'found';
   location: string;
+  date: string;
   image: string;
+  reward: number | null;
 };
+
+// "Nov 18, 2026" in Hawaii time
+const formatDay = (iso: string) =>
+  new Date(iso).toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    timeZone: 'Pacific/Honolulu',
+  });
 
 // sidebar navigation options
 const menu = [
@@ -148,15 +157,7 @@ export default function DashboardPage() {
           name: item.title,
           type: item.type === 'lost' ? 'Lost' : 'Found',
           location: item.location,
-          date: new Date(item.postedAt).toLocaleDateString(
-            'en-US',
-            {
-              month: 'short',
-              day: 'numeric',
-              year: 'numeric',
-              timeZone: 'Pacific/Honolulu',
-            },
-          ),
+          date: formatDay(item.postedAt),
           status:
             item.status === 'active' ? 'Active' : 'Resolved',
 
@@ -218,7 +219,10 @@ export default function DashboardPage() {
         ).map((item) => ({
           id: item.id,
           name: item.title,
+          type: item.type,
           location: item.location,
+          date: formatDay(item.postedAt),
+          reward: item.reward ?? null,
 
           // show the saved item photo or the placeholder
           image:
@@ -572,62 +576,11 @@ export default function DashboardPage() {
           {/* my posts page */}
           {activeTab === 'posts' && (
             <>
-              {/* welcome banner */}
-              <section className={styles.welcomeBanner}>
-                <div className={styles.bannerContent}>
-                  <p className={styles.bannerEyebrow}>
-                    MADE FOR UH MĀNOA
-                  </p>
-
-                  <h1>
-                    Lost it?
-                    <br />
-                    Let&apos;s find it.
-                  </h1>
-
-                  <p className={styles.bannerDescription}>
-                    One place to post, browse, and reconnect
-                    with lost belongings around campus.
-                  </p>
-
-                  <div className={styles.bannerButtons}>
-                    <Link
-                      href="/browse"
-                      className={styles.textLink}
-                    >
-                      Browse campus finds
-                      <ChevronRight size={15} />
-                    </Link>
-                  </div>
-                </div>
-
-                {/* laf logo inside the welcome banner */}
-                <div
-                  className={styles.bannerArtwork}
-                  aria-hidden="true"
-                >
-                  <span className={styles.circleOne} />
-                  <span className={styles.circleTwo} />
-
-                  <div className={styles.bannerLogo}>
-                    <LafLogo
-                      size="large"
-                      variant="light"
-                      linked={false}
-                    />
-                  </div>
-                </div>
-              </section>
-
               {/* my listings section */}
               <section className={styles.itemsSection}>
                 <div className={styles.sectionHeader}>
                   <div>
-                    <p className={styles.sectionEyebrow}>
-                      YOUR POSTS
-                    </p>
-
-                    <h2>Your Listings</h2>
+                    <PageBanner>My Posts</PageBanner>
 
                     <p>
                       Keep track of the items you&apos;ve posted.
@@ -696,100 +649,37 @@ export default function DashboardPage() {
                   <div className={styles.itemGrid}>
                     {/* display each database post */}
                     {posts.map((post) => (
-                      <article
-                        className={styles.itemCard}
+                      <ItemCard
                         key={post.id}
-                        style={{
-                          position: 'relative',
+                        item={{
+                          id: post.id,
+                          title: post.name,
+                          type: post.type === 'Lost' ? 'lost' : 'found',
+                          location: post.location,
+                          date: post.date,
+                          photo: post.image,
+                          reward: post.reward,
                         }}
-                      >
-                        {/* item photo */}
-                        <div className={styles.itemImage}>
-                          <Image
-                            src={post.image}
-                            alt={post.name}
-                            fill
-                            sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 33vw"
-                          />
-
-                          {/* lost or found badge */}
-                          <span
-                            className={`${styles.typeBadge} ${
-                              post.type === 'Lost'
-                                ? styles.lostBadge
-                                : styles.foundBadge
-                            }`}
+                        tag={
+                          <>
+                            {post.status === 'Resolved' && <CheckCircle size={12} />}
+                            {post.status}
+                          </>
+                        }
+                        corner={
+                          // delete the post from the database
+                          <button
+                            type="button"
+                            className="laf-card-button laf-card-button--danger"
+                            onClick={() => void removePost(post.id)}
+                            aria-label={`Remove ${post.name}`}
+                            title="Remove post"
+                            disabled={deletingPostId !== null}
                           >
-                            {post.type}
-                          </span>
-                        </div>
-
-                        {/* item information */}
-                        <div className={styles.itemBody}>
-                          <p className={styles.itemDate}>
-                            {post.date}
-                          </p>
-
-                          <h3>{post.name}</h3>
-                          <RewardBadge reward={post.reward} className="mb-2" />
-
-                          <p className={styles.itemLocation}>
-                            <GeoAlt size={14} />
-                            {post.location}
-                          </p>
-
-                          {/* status and delete button */}
-                          <div className={styles.itemFooter}>
-                            <span
-                              className={`${styles.statusBadge} ${
-                                post.status === 'Active'
-                                  ? styles.activeStatus
-                                  : styles.resolvedStatus
-                              }`}
-                            >
-                              {post.status === 'Resolved' && (
-                                <CheckCircle size={13} />
-                              )}
-
-                              {post.status}
-                            </span>
-
-                            {/* delete the post from the database */}
-                            <button
-                              type="button"
-                              onClick={() =>
-                                void removePost(post.id)
-                              }
-                              className={styles.deleteButton}
-                              style={{
-                                position: 'relative',
-                                zIndex: 2,
-                              }}
-                              aria-label={`Remove ${post.name}`}
-                              title="Remove post"
-                              disabled={
-                                deletingPostId !== null
-                              }
-                            >
-                              <Trash3 size={17} />
-                            </button>
-                          </div>
-                        </div>
-
-                        {/* open the item pop-up when the card is clicked */}
-                        <ItemLink
-                          itemId={post.id}
-                          aria-label={`View details for ${post.name}`}
-                          title={`View ${post.name}`}
-                          style={{
-                            position: 'absolute',
-                            inset: 0,
-                            zIndex: 1,
-                            borderRadius: 'inherit',
-                            cursor: 'pointer',
-                          }}
-                        />
-                      </article>
+                            <Trash3 size={17} />
+                          </button>
+                        }
+                      />
                     ))}
                   </div>
                 )}
@@ -802,11 +692,7 @@ export default function DashboardPage() {
             <section className={styles.standardSection}>
               <div className={styles.sectionHeader}>
                 <div>
-                  <p className={styles.sectionEyebrow}>
-                    BOOKMARKED ITEMS
-                  </p>
-
-                  <h1>Saved Items</h1>
+                  <PageBanner>Saved Items</PageBanner>
 
                   <p>
                     Items you&apos;ve saved while browsing.
@@ -862,73 +748,31 @@ export default function DashboardPage() {
                 <div className={styles.itemGrid}>
                   {/* display saved items from postgresql */}
                   {savedItems.map((item) => (
-                    <article
-                      className={styles.itemCard}
+                    <ItemCard
                       key={item.id}
-                      style={{
-                        position: 'relative',
+                      item={{
+                        id: item.id,
+                        title: item.name,
+                        type: item.type,
+                        location: item.location,
+                        date: item.date,
+                        photo: item.image,
+                        reward: item.reward,
                       }}
-                    >
-                      {/* saved item photo */}
-                      <div className={styles.itemImage}>
-                        <Image
-                          src={item.image}
-                          alt={item.name}
-                          fill
-                          sizes="(max-width: 700px) 100vw, 33vw"
-                        />
-                      </div>
-
-                      {/* saved item information */}
-                      <div className={styles.itemBody}>
-                        <h3>{item.name}</h3>
-
-                        <p className={styles.itemLocation}>
-                          <GeoAlt size={14} />
-                          {item.location}
-                        </p>
-
-                        {/* bookmark status and remove button */}
-                        <div className={styles.itemFooter}>
-                          <span className={styles.savedLabel}>
-                            <Bookmark size={14} />
-                            Saved
-                          </span>
-
-                          {/* remove the bookmark without deleting the item */}
-                          <button
-                            type="button"
-                            onClick={() =>
-                              void removeSavedItem(item.id)
-                            }
-                            className={styles.deleteButton}
-                            style={{
-                              position: 'relative',
-                              zIndex: 2,
-                            }}
-                            aria-label={`Unsave ${item.name}`}
-                            title="Remove bookmark"
-                            disabled={removingSavedId !== null}
-                          >
-                            <Trash3 size={17} />
-                          </button>
-                        </div>
-                      </div>
-
-                      {/* open the saved item in the pop-up */}
-                      <ItemLink
-                        itemId={item.id}
-                        aria-label={`View details for ${item.name}`}
-                        title={`View ${item.name}`}
-                        style={{
-                          position: 'absolute',
-                          inset: 0,
-                          zIndex: 1,
-                          borderRadius: 'inherit',
-                          cursor: 'pointer',
-                        }}
-                      />
-                    </article>
+                      corner={
+                        // remove the bookmark without deleting the item
+                        <button
+                          type="button"
+                          className="laf-card-button laf-card-button--danger"
+                          onClick={() => void removeSavedItem(item.id)}
+                          aria-label={`Unsave ${item.name}`}
+                          title="Remove bookmark"
+                          disabled={removingSavedId !== null}
+                        >
+                          <Trash3 size={17} />
+                        </button>
+                      }
+                    />
                   ))}
                 </div>
               )}
@@ -940,11 +784,7 @@ export default function DashboardPage() {
             <section className={styles.standardSection}>
               <div className={styles.sectionHeader}>
                 <div>
-                  <p className={styles.sectionEyebrow}>
-                    NOTIFICATIONS
-                  </p>
-
-                  <h1>Your Updates</h1>
+                  <PageBanner>Your Updates</PageBanner>
 
                   <p>
                     Stay updated on your posts and possible
@@ -1063,11 +903,7 @@ export default function DashboardPage() {
             <section className={styles.standardSection}>
               <div className={styles.sectionHeader}>
                 <div>
-                  <p className={styles.sectionEyebrow}>
-                    YOUR ACCOUNT
-                  </p>
-
-                  <h1>Account Settings</h1>
+                  <PageBanner>Account Settings</PageBanner>
 
                   <p>
                     Manage your account and preferences.
