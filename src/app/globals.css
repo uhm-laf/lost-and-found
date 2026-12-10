@@ -641,7 +641,7 @@ h3,
 /* ===================================================================
    Browse cards as wanted posters: solid UH Manoa green with white ink,
    so they stand out on the white page. Heavy sans header, framed photo.
-   Each poster gets its own random resting tilt (--poster-tilt, set in PopShapes.tsx).
+   They sit straight; they only tilt when they pop out on hover (.laf-pop).
    =================================================================== */
 .laf-poster {
   --poster-ink: #fff;
@@ -651,7 +651,6 @@ h3,
   color: var(--poster-ink);
   background: var(--laf-green) !important;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
-  transform: rotate(var(--poster-tilt, 0deg));
 }
 
 /* the pin holding the poster up */
