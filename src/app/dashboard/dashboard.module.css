@@ -122,42 +122,6 @@
   font-weight: 800;
 }
 
-/* helpful card at bottom of sidebar */
-.helpCard {
-  margin-top: auto;
-  padding: 17px 14px;
-  background: white;
-  border: 1px solid #e2e8dc;
-  border-radius: 15px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.helpEmoji {
-  color: #6eaa78;
-  font-size: 28px;
-}
-
-.helpCard div:nth-child(2) {
-  flex: 1;
-}
-
-.helpCard strong {
-  font-size: 12px;
-  color: var(--dark);
-}
-
-.helpCard p {
-  font-size: 11px;
-  color: var(--muted);
-  margin: 5px 0 0;
-}
-
-.helpCard a {
-  color: var(--forest);
-}
-
 /* ========================================
    main content
    ======================================== */
@@ -201,60 +165,6 @@
   text-decoration: underline;
 }
 
-/* ========================================
-   welcome banner
-   ======================================== */
-
-.welcomeBanner {
-  background: #dcebd7;
-  border-radius: 22px;
-  padding: 50px 45px;
-  margin-top: 35px;
-  margin-bottom: 42px;
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-}
-
-.bannerContent {
-  position: relative;
-  z-index: 2;
-  max-width: 570px;
-}
-
-.bannerEyebrow {
-  color: #557e5e;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.15em;
-  margin-bottom: 20px;
-}
-
-.bannerContent h1 {
-  font-family: var(--laf-font-display);
-  color: var(--forest);
-  font-size: clamp(38px, 4.5vw, 60px);
-  font-weight: 900;
-  letter-spacing: -0.01em;
-  line-height: 1.05;
-  margin-bottom: 20px;
-}
-
-.bannerDescription {
-  color: #5e7b65;
-  font-size: 16px;
-  line-height: 1.7;
-  max-width: 440px;
-  margin-bottom: 30px;
-}
-
-.bannerButtons {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 20px;
-}
-
 /* main green button */
 .primaryButton {
   display: inline-flex;
@@ -280,96 +190,14 @@
   transform: translateY(-2px);
 }
 
-/* secondary link */
-.textLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: #315d40;
-  font-weight: 700;
-  font-size: 13px;
-  text-decoration: none;
-}
-
-.textLink:hover {
-  color: #143d30;
-  text-decoration: underline;
-}
-
-/* ========================================
-   banner decoration and laf logo
-   ======================================== */
-
-/* holds the background shapes */
-.bannerArtwork {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-}
-
-/* upper background circle */
-.circleOne {
-  position: absolute;
-  width: 350px;
-  height: 350px;
-  border-radius: 50%;
-  background: #c8e0c2;
-  right: -100px;
-  top: -180px;
-}
-
-/* lower background ring */
-.circleTwo {
-  position: absolute;
-  width: 270px;
-  height: 270px;
-  border-radius: 50%;
-  border: 38px solid #c2dbbb;
-  right: 45px;
-  bottom: -170px;
-}
-
-/* new laf logo inside the banner */
-.bannerLogo {
-  position: absolute;
-  top: 50%;
-  right: 8%;
-  transform: translateY(-50%) rotate(-9deg);
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  width: 175px;
-  height: 175px;
-
-  background: #174936;
-  border-radius: 35px;
-
-  box-shadow:
-    0 18px 35px rgba(23, 73, 54, 0.18),
-    inset 0 -7px 12px rgba(0, 0, 0, 0.09);
-
-  transition: transform 0.25s ease;
-}
-
-/* adds subtle movement when hovering */
-.welcomeBanner:hover .bannerLogo {
-  transform: translateY(-50%) rotate(-4deg);
-}
-
 /* ========================================
    sections and headings
    ======================================== */
 
 .itemsSection,
 .standardSection {
+  margin-top: 36px;
   margin-bottom: 40px;
-}
-
-.standardSection {
-  margin-top: 45px;
 }
 
 .sectionHeader {
@@ -379,14 +207,6 @@
   flex-wrap: wrap;
   gap: 15px;
   margin-bottom: 25px;
-}
-
-.sectionEyebrow {
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  color: #78977c;
-  margin-bottom: 10px;
 }
 
 .sectionHeader h1,
@@ -399,10 +219,10 @@
   margin-bottom: 9px;
 }
 
-/* tab titles (Saved Items, Your Updates...) use the heavy title font like other page titles */
+/* tab titles (My Posts, Saved Items...) are the green banner used on Browse and Home (PageBanner) */
 .sectionHeader h1 {
-  font-family: var(--laf-font-display);
-  font-weight: 900;
+  margin-bottom: 1.25rem;
+  line-height: 1;
 }
 
 .sectionHeader p:not(.sectionEyebrow) {
@@ -428,145 +248,6 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
-}
-
-.itemCard {
-  background: white;
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  overflow: hidden;
-  min-width: 0;
-  transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
-}
-
-.itemCard:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 12px 30px rgba(30, 75, 45, 0.09);
-}
-
-/* large item photos */
-.itemImage {
-  position: relative;
-  width: 100%;
-  height: 205px;
-  background: #f3f1e9;
-  overflow: hidden;
-}
-
-.itemImage img {
-  object-fit: contain;
-  padding: 15px;
-}
-
-/* lost and found badges */
-.typeBadge {
-  position: absolute;
-  top: 15px;
-  left: 15px;
-  z-index: 2;
-  border-radius: 20px;
-  padding: 7px 12px;
-  font-size: 10px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-}
-
-.lostBadge {
-  background: #fff0d9;
-  color: #a26d25;
-}
-
-.foundBadge {
-  background: #e2f1e5;
-  color: #34784a;
-}
-
-/* information below each image */
-.itemBody {
-  padding: 20px;
-}
-
-.itemDate {
-  font-size: 11px;
-  color: #9ba59a;
-  margin-bottom: 8px;
-}
-
-.itemBody h3 {
-  font-size: 17px;
-  font-weight: 750;
-  color: var(--dark);
-  margin-bottom: 12px;
-}
-
-.itemLocation {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: #859186;
-  font-size: 12px;
-  margin-bottom: 22px;
-}
-
-.itemFooter {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-/* post status */
-.statusBadge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  border-radius: 30px;
-  padding: 7px 12px;
-  font-size: 11px;
-  font-weight: 750;
-}
-
-.activeStatus {
-  color: #34764b;
-  background: #e5f2e8;
-}
-
-.resolvedStatus {
-  color: #65746b;
-  background: #eef0ec;
-}
-
-.savedLabel {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  background: #e8f0e5;
-  color: #447451;
-  border-radius: 30px;
-  padding: 8px 12px;
-  font-size: 11px;
-  font-weight: 700;
-}
-
-/* delete button */
-.deleteButton {
-  border: 1px solid #e9eae5;
-  background: white;
-  color: #ac7770;
-  border-radius: 10px;
-  width: 38px;
-  height: 38px;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-}
-
-.deleteButton:hover {
-  background: #fff0ee;
-  border-color: #f1d1cd;
 }
 
 /* empty listings message */
@@ -656,6 +337,16 @@
   font-size: 15px;
   font-weight: 750;
   margin-bottom: 8px;
+}
+
+/* notification titles that open the item: green like the rest of the site, underline on hover */
+.notificationText h3 a {
+  color: var(--forest);
+  text-decoration: none;
+}
+
+.notificationText h3 a:hover {
+  text-decoration: underline;
 }
 
 .notificationText p {
@@ -760,16 +451,6 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .welcomeBanner {
-    padding: 38px 30px;
-  }
-
-  .bannerLogo {
-    width: 130px;
-    height: 130px;
-    right: 5%;
-    opacity: 0.8;
-  }
 }
 
 /* ========================================
@@ -792,8 +473,7 @@
     font-size: 25px;
   }
 
-  .sidebarDescription,
-  .helpCard {
+  .sidebarDescription {
     display: none;
   }
 
@@ -822,38 +502,8 @@
     font-size: 9px;
   }
 
-  .welcomeBanner {
-    margin-top: 25px;
-    padding: 35px 25px;
-    border-radius: 18px;
-  }
-
-  .bannerContent h1 {
-    font-size: 40px;
-  }
-
-  .bannerDescription {
-    font-size: 14px;
-  }
-
-  .bannerArtwork {
-    opacity: 0.23;
-  }
-
-  .bannerLogo {
-    display: none;
-  }
-
-  .bannerButtons {
-    gap: 15px;
-  }
-
   .itemGrid {
     grid-template-columns: 1fr;
-  }
-
-  .itemImage {
-    height: 230px;
   }
 
   .sectionHeader h1,
@@ -878,15 +528,12 @@
 /* reduce motion for users who request it */
 @media (prefers-reduced-motion: reduce) {
   .navButton,
-  .primaryButton,
-  .itemCard,
-  .bannerLogo {
+  .primaryButton {
     transition: none;
   }
 
   .navButton:hover,
-  .primaryButton:hover,
-  .itemCard:hover {
+  .primaryButton:hover {
     transform: none;
   }
 }

@@ -2,18 +2,16 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import {
-  Card,
   Col,
   Container,
   Form,
   Row,
 } from 'react-bootstrap';
 import type { Item } from '@prisma/client';
-import RewardBadge from '@/components/RewardBadge';
-import ItemLink from '@/components/item/ItemLink';
+import ItemCard from '@/components/item/ItemCard';
+import PageBanner from '@/components/PageBanner';
 import { toItemDetails } from '@/lib/itemDetails';
 import {
   categories,
@@ -233,14 +231,7 @@ const BrowseItems = ({ items }: { items: Item[] }) => {
     >
       <Container className="py-5">
         {/* page title: big green parallelogram banner with a darker layer behind it and a shadow */}
-        <h1 className="laf-banner-heading">
-          <span className="laf-banner">
-            <span className="laf-banner-back" aria-hidden="true" />
-            <span className="laf-banner-front">
-              <span className="laf-banner-text">Browse Lost &amp; Found Items</span>
-            </span>
-          </span>
-        </h1>
+        <PageBanner>Browse Lost &amp; Found Items</PageBanner>
 
         {/* search */}
         <Row className="g-3 align-items-center mb-4">
@@ -362,151 +353,37 @@ const BrowseItems = ({ items }: { items: Item[] }) => {
                 sm={6}
                 lg={3}
               >
-                <Card
-                  className={`h-100 border-0 laf-pop laf-poster laf-poster--${item.type === 'found' ? 'found' : 'lost'}${
-                    item.reward ? ' laf-reward-card' : ''}`}
-                >
-                  {/* poster header: LOST for lost items, FOUND for found ones */}
-                  <div className="laf-poster-head" aria-hidden="true">
-                    {item.type === 'found' ? 'Found' : 'Lost'}
-                  </div>
-
-                  {/* item photo and bookmark button */}
-                  <div
-                    className="d-flex align-items-center justify-content-center overflow-hidden laf-poster-photo"
-                    style={{
-                      height: '170px',
-                      position: 'relative',
-                    }}
-                  >
-                    {/* open the item pop-up when the photo is clicked */}
-                    <ItemLink
-                      itemId={item.id}
-                      preload={toItemDetails(item)}
-                      aria-label={`View photo of ${item.title}`}
-                      style={{
-                        position: 'absolute',
-                        inset: 0,
-                        zIndex: 1,
-                      }}
-                    >
-                      {item.photos.length > 0 ? (
-                        <Image
-                          src={item.photos[0]}
-                          alt={item.title}
-                          fill
-                          sizes="(max-width: 576px) 100vw, (max-width: 992px) 50vw, 25vw"
-                          style={{
-                            objectFit: 'contain',
-                            padding: '14px',
-                          }}
-                        />
-                      ) : (
-                        <span
-                          className="d-flex align-items-center justify-content-center h-100"
-                          style={{
-                            fontSize: '70px',
-                          }}
-                        >
-                          {placeholderIcons[item.category] || '📦'}
-                        </span>
-                      )}
-                    </ItemLink>
-
-                    {/* save or unsave the item */}
+                <ItemCard
+                  item={{
+                    id: item.id,
+                    title: item.title,
+                    type: item.type,
+                    location: item.location,
+                    date: formatDate(item.postedAt),
+                    photo: item.photos[0],
+                    reward: item.reward,
+                  }}
+                  preload={toItemDetails(item)}
+                  placeholder={placeholderIcons[item.category] || '📦'}
+                  corner={
+                    // save or unsave the item
                     <button
                       type="button"
-                      onClick={() =>
-                        void toggleSavedItem(item.id)
-                      }
+                      className="laf-card-button"
+                      onClick={() => void toggleSavedItem(item.id)}
                       disabled={savingId !== null}
-                      aria-label={
-                        isSaved
-                          ? `Unsave ${item.title}`
-                          : `Save ${item.title}`
-                      }
+                      aria-label={isSaved ? `Unsave ${item.title}` : `Save ${item.title}`}
                       aria-pressed={isSaved}
-                      title={
-                        isSaved
-                          ? 'Remove bookmark'
-                          : 'Save item'
-                      }
+                      title={isSaved ? 'Remove bookmark' : 'Save item'}
                       style={{
-                        position: 'absolute',
-                        top: '10px',
-                        right: '10px',
-                        zIndex: 2,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        width: '38px',
-                        height: '38px',
-                        border: '1px solid #d7e0d9',
-                        borderRadius: '50%',
-                        backgroundColor: '#ffffff',
-                        color: isSaved
-                          ? '#b14242'
-                          : '#205c40',
-                        fontSize: '24px',
-                        lineHeight: 1,
-                        cursor: savingId !== null
-                          ? 'wait'
-                          : 'pointer',
+                        color: isSaved ? '#b14242' : '#205c40',
+                        cursor: savingId !== null ? 'wait' : 'pointer',
                       }}
                     >
                       {isSaved ? '♥' : '♡'}
                     </button>
-                  </div>
-
-                  {/* item information, set like a wanted poster */}
-                  <Card.Body className="laf-poster-body">
-                    <span className="visually-hidden">{item.type === 'found' ? 'Found' : 'Lost'}</span>
-
-                    {/* only the title has the view item label */}
-                    <ItemLink
-                      itemId={item.id}
-                      preload={toItemDetails(item)}
-                      className="text-decoration-none"
-                      aria-label={`View ${item.title}`}
-                    >
-                      <Card.Title className="laf-poster-title">
-                        {item.title}
-                      </Card.Title>
-                    </ItemLink>
-
-                    <Card.Text className="laf-poster-meta mb-1">
-                      <span className="laf-poster-label">
-                        {item.type === 'found' ? 'Found at' : 'Last seen'}
-                      </span>
-                      {' '}
-                      {item.location}
-                    </Card.Text>
-
-                    <Card.Text className="laf-poster-meta mb-0">
-                      <span className="laf-poster-label">Since</span>
-                      {' '}
-                      {formatDate(item.postedAt)}
-                    </Card.Text>
-
-                    {/* bottom of the poster: the reward like a bounty, or a call to action */}
-                    <div className="laf-poster-foot">
-                      {item.reward ? (
-                        // gold reward plate with little sparkles twinkling around it
-                        <span className="laf-bounty">
-                          <RewardBadge reward={item.reward} />
-                          <span className="laf-sparkle laf-sparkle--1" aria-hidden="true" />
-                          <span className="laf-sparkle laf-sparkle--2" aria-hidden="true" />
-                          <span className="laf-sparkle laf-sparkle--3" aria-hidden="true" />
-                          <span className="laf-sparkle laf-sparkle--4" aria-hidden="true" />
-                        </span>
-                      ) : (
-                        <span className="laf-poster-call">
-                          {item.type === 'found' ? 'Is this yours?' : 'Please return'}
-                        </span>
-                      )}
-                    </div>
-                  </Card.Body>
-                </Card>
+                  }
+                />
               </Col>
             );
           })}

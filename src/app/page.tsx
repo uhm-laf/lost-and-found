@@ -1,6 +1,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
+import PageBanner from '@/components/PageBanner';
 import { Col, Container, Row } from 'react-bootstrap';
 
 /**
@@ -40,14 +41,7 @@ const Home = () => (
     {/* Features Section */}
     <Container className="py-5 px-3 px-md-4">
       {/* page title: the same green parallelogram banner as Browse */}
-      <h1 className="laf-banner-heading text-center">
-        <span className="laf-banner">
-          <span className="laf-banner-back" aria-hidden="true" />
-          <span className="laf-banner-front">
-            <span className="laf-banner-text">How It Works</span>
-          </span>
-        </span>
-      </h1>
+      <PageBanner className="text-center">How It Works</PageBanner>
       <div className="text-center mb-5">
         <p className="text-muted mx-auto mb-0">
           Reconnecting the UH Mānoa community with their belongings.

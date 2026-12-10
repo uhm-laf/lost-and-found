@@ -32,6 +32,7 @@ export async function GET() {
         postedAt: saved.item.postedAt.toISOString(),
         status: saved.item.status,
         photos: saved.item.photos,
+        reward: saved.item.reward,
       })),
     });
   } catch (error) {
