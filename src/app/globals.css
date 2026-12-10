@@ -639,39 +639,26 @@ h3,
 }
 
 /* ===================================================================
-   Browse cards as wanted posters: solid UH Manoa green with white ink,
-   so they stand out on the white page. Heavy sans header, framed photo.
+   Browse item cards: solid UH Manoa green with white text, rounded corners,
+   a LOST / FOUND header and a white photo panel.
    They sit straight; they only tilt when they pop out on hover (.laf-pop).
+   (The class names still say "poster" from the earlier wanted-poster look.)
    =================================================================== */
 .laf-poster {
   --poster-ink: #fff;
   position: relative;
-  padding: 0.9rem 0.9rem 0;
-  border-radius: 3px !important;
+  overflow: hidden;
+  padding: 0 0.9rem;
+  border-radius: 14px !important;
   color: var(--poster-ink);
   background: var(--laf-green) !important;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
-}
-
-/* the pin holding the poster up */
-.laf-poster::before {
-  content: '';
-  position: absolute;
-  top: 6px;
-  left: 50%;
-  z-index: 3;
-  width: 12px;
-  height: 12px;
-  margin-left: -6px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 0 0 2px var(--laf-ink, #0b0b0b);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
 }
 
 .laf-poster-head {
-  margin: 0.35rem 0 0.6rem;
-  padding-bottom: 0.25rem;
-  border-bottom: 4px double var(--poster-ink);
+  margin: 0 0 0.75rem;
+  padding: 0.75rem 0 0.6rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.3);
   font-family: var(--laf-font-display);
   font-size: 2.1rem;
   font-weight: 900;
@@ -686,7 +673,6 @@ h3,
 .laf-poster--found .laf-poster-head {
   margin-left: -0.9rem;
   margin-right: -0.9rem;
-  padding: 0.35rem 0 0.3rem;
   border-bottom: 0;
   background: #fff;
   color: var(--laf-green);
@@ -694,7 +680,7 @@ h3,
 
 .laf-poster-photo {
   background: #fff;
-  border: 3px solid var(--poster-ink);
+  border-radius: 10px;
 }
 
 .laf-poster-body {
@@ -733,8 +719,8 @@ h3,
   flex-direction: column;
   align-items: center;
   margin-top: auto;
-  padding: 0.6rem 0.5rem 0.8rem;
-  border-top: 4px double var(--poster-ink);
+  padding: 0.6rem 0.5rem 0.9rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.3);
 }
 
 .laf-poster-call {
@@ -833,10 +819,9 @@ h3,
   }
 }
 
-/* reward posters get a white inner frame */
+/* reward cards: no extra frame, the gold reward plate is what stands out */
 .laf-poster.laf-reward-card {
-  outline: 2px solid var(--poster-ink);
-  outline-offset: -7px;
+  outline: 0;
 }
 
 /* Browse page title: a big, clean parallelogram banner in solid UH green.
