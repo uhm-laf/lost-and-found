@@ -57,9 +57,23 @@ const PopShapes = () => {
     };
     document.addEventListener('mouseover', onEnter);
     document.addEventListener('focusin', onEnter);
+
+    // Browse posters: each one gets its own random resting tilt, new every time the page opens,
+    // including posters that show up later (after searching or filtering).
+    const tiltPosters = () => {
+      document.querySelectorAll<HTMLElement>('.laf-poster:not([data-tilted])').forEach((poster) => {
+        poster.style.setProperty('--poster-tilt', deg(eitherWay(0.6, 2.4)));
+        poster.setAttribute('data-tilted', '');
+      });
+    };
+    tiltPosters();
+    const watcher = new MutationObserver(tiltPosters);
+    watcher.observe(document.body, { childList: true, subtree: true });
+
     return () => {
       document.removeEventListener('mouseover', onEnter);
       document.removeEventListener('focusin', onEnter);
+      watcher.disconnect();
     };
   }, []);
   return null;
