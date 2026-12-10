@@ -484,7 +484,14 @@ const BrowseItems = ({ items }: { items: Item[] }) => {
                     {/* bottom of the poster: the reward like a bounty, or a call to action */}
                     <div className="laf-poster-foot">
                       {item.reward ? (
-                        <RewardBadge reward={item.reward} />
+                        // gold reward plate with little sparkles twinkling around it
+                        <span className="laf-bounty">
+                          <RewardBadge reward={item.reward} />
+                          <span className="laf-sparkle laf-sparkle--1" aria-hidden="true" />
+                          <span className="laf-sparkle laf-sparkle--2" aria-hidden="true" />
+                          <span className="laf-sparkle laf-sparkle--3" aria-hidden="true" />
+                          <span className="laf-sparkle laf-sparkle--4" aria-hidden="true" />
+                        </span>
                       ) : (
                         <span className="laf-poster-call">
                           {item.type === 'found' ? 'Is this yours?' : 'Please return'}
