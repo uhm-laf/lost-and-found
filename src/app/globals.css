@@ -22,7 +22,9 @@ body {
      var(--laf-green)  var(--laf-cream)  var(--laf-sage)  var(--laf-dark)  var(--laf-gold)
      className="laf-card"  (white card, rounded corners)
      className="btn btn-success"  (dark green rounded button)
-   h1 and h2 headings use Georgia automatically. */
+   Fonts: the whole site uses two sans-serif fonts.
+     var(--laf-font-display)  heavy title font (Arial Black): page titles (h1), banners, poster headers
+     var(--laf-font-body)     the normal site font (Segoe UI on Windows): everything else, including h2/h3 in bold */
 :root {
   --laf-green: #174936;
   --laf-green-dark: #0f3626;
@@ -33,6 +35,8 @@ body {
   --laf-gold: #d7a04e;
   --laf-border: #e7eae2;
   --laf-green-light: var(--laf-sage);
+  --laf-font-display: 'Arial Black', 'Segoe UI Black', Inter, Arial, sans-serif;
+  --laf-font-body: var(--bs-body-font-family);
 
   /* Make Bootstrap's "success" color (text-success, bg-success, badges) our green */
   --bs-success: #174936;
@@ -44,11 +48,17 @@ body {
   background-color: var(--laf-cream);
   color: var(--laf-dark);
 }
-h1,
+h1 {
+  font-family: var(--laf-font-display);
+  font-weight: 900;
+  letter-spacing: -0.01em;
+}
 h2,
+h3,
 .laf-heading {
-  font-family: Georgia, 'Times New Roman', serif;
-  letter-spacing: -0.02em;
+  font-family: var(--laf-font-body);
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
 /* Header and footer */
@@ -343,9 +353,6 @@ h2,
 :root {
   --laf-ink: #0b0b0b;
   --laf-snap: cubic-bezier(0.16, 1, 0.3, 1); /* fast start, hard stop */
-  /* two fonts for the loud parts: a heavy display sans for big titles, the normal site sans for everything else */
-  --laf-font-display: 'Arial Black', 'Segoe UI Black', Inter, Arial, sans-serif;
-  --laf-font-body: var(--bs-body-font-family);
 }
 
 /* The slash that sweeps across the screen when the panel opens */
@@ -633,7 +640,7 @@ h2,
 
 /* ===================================================================
    Browse cards as wanted posters: solid UH Manoa green with white ink,
-   so they stand out on the white page. Slab-serif header, framed photo.
+   so they stand out on the white page. Heavy sans header, framed photo.
    Each poster gets its own random resting tilt (--poster-tilt, set in PopShapes.tsx).
    =================================================================== */
 .laf-poster {
@@ -884,4 +891,73 @@ h2,
   .laf-banner-front {
     padding: 0.55rem 2.6rem 0.6rem 1.8rem;
   }
+}
+
+/* ===================================================================
+   Item pop-up (opens when you click a post)
+   It's dressed like the posters (solid green, white photo and details panels), because it grows
+   straight out of the clicked poster: ItemModal.tsx animates the green box from the card's spot,
+   size and tilt to the middle of the screen, then fades the details in.
+   =================================================================== */
+/* the clicked poster is hidden while its pop-up is open (the pop-up grew out of it and shrinks back into it) */
+.laf-item-origin {
+  visibility: hidden;
+}
+/* opening: solid right away, so the green box is solid as it grows out of the poster */
+.modal.laf-item-modal-root.fade.show {
+  transition: none;
+}
+/* closing: stays solid while it shrinks back into the poster, then disappears at the end */
+.modal.laf-item-modal-root.fade:not(.show) {
+  transition: opacity 0.32s steps(1, end);
+}
+.modal.fade .modal-dialog.laf-item-modal {
+  transform: none; /* ItemModal.tsx does the movement, not Bootstrap's slide-down */
+  transition: none;
+}
+.laf-item-modal .modal-content {
+  overflow: hidden;
+  border: 0;
+  border-radius: 16px;
+  background: var(--laf-green);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
+  will-change: transform;
+}
+.laf-item-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.7rem 1.25rem 0.7rem 1.5rem;
+  background: var(--laf-green);
+  border-bottom: 4px double #fff;
+}
+/* FOUND items get the white band with green letters, like their posters */
+.laf-item-modal-head--found {
+  background: #fff;
+  border-bottom: 0;
+}
+.laf-item-modal-label {
+  color: #fff;
+  font-family: var(--laf-font-display);
+  font-size: 1.6rem;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.laf-item-modal-head--found .laf-item-modal-label {
+  color: var(--laf-green);
+}
+.laf-item-modal-body {
+  padding: 1.25rem 1.5rem;
+  background: var(--laf-green);
+}
+.laf-item-modal-full {
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+.laf-item-modal-full:hover {
+  color: #fff;
+  text-decoration: underline;
 }

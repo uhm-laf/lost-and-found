@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import RewardBadge from '@/components/RewardBadge';
 import Link from 'next/link';
+import ItemLink from '@/components/item/ItemLink';
 import {
   Bell,
   Bookmark,
@@ -775,9 +776,9 @@ export default function DashboardPage() {
                           </div>
                         </div>
 
-                        {/* open the item details when the card is clicked */}
-                        <Link
-                          href={`/items/${post.id}`}
+                        {/* open the item pop-up when the card is clicked */}
+                        <ItemLink
+                          itemId={post.id}
                           aria-label={`View details for ${post.name}`}
                           title={`View ${post.name}`}
                           style={{
@@ -914,9 +915,9 @@ export default function DashboardPage() {
                         </div>
                       </div>
 
-                      {/* open the saved item details */}
-                      <Link
-                        href={`/items/${item.id}`}
+                      {/* open the saved item in the pop-up */}
+                      <ItemLink
+                        itemId={item.id}
                         aria-label={`View details for ${item.name}`}
                         title={`View ${item.name}`}
                         style={{
@@ -1021,11 +1022,11 @@ export default function DashboardPage() {
                     <div className={styles.notificationText}>
                       <h3>
                         {notification.itemId ? (
-                          <Link
-                            href={`/items/${notification.itemId}`}
+                          <ItemLink
+                            itemId={notification.itemId}
                           >
                             {notification.title}
-                          </Link>
+                          </ItemLink>
                         ) : (
                           notification.title
                         )}

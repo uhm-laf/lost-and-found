@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
-import ItemDetailsView from './ItemDetailsView';
-import styles from './ItemDetails.module.css';
+import { toItemDetails } from '@/lib/itemDetails';
+import ItemDetailsContent from '@/components/item/ItemDetailsContent';
+import styles from '@/components/item/ItemDetails.module.css';
 
 // Always read fresh data so newly reported items show up.
 export const dynamic = 'force-dynamic';
@@ -30,21 +31,16 @@ const ItemDetailsPage = async ({ params }: { params: Promise<{ id: string }> }) 
   }
 
   return (
-    <ItemDetailsView
-      item={{
-        id: item.id,
-        type: item.type,
-        title: item.title,
-        location: item.location,
-        postedAt: item.postedAt.toISOString(),
-        description: item.description,
-        owner: item.owner,
-        photos: item.photos,
-        latitude: item.latitude,
-        longitude: item.longitude,
-        reward: item.reward,
-      }}
-    />
+    <div className={styles.page}>
+      <div className="container">
+        <Link href="/browse" className={styles.backLink}>
+          &larr; Back to Browse
+        </Link>
+        <ItemDetailsContent
+          item={toItemDetails(item)}
+        />
+      </div>
+    </div>
   );
 };
 
