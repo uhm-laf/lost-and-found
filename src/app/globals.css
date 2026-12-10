@@ -343,6 +343,9 @@ h2,
 :root {
   --laf-ink: #0b0b0b;
   --laf-snap: cubic-bezier(0.16, 1, 0.3, 1); /* fast start, hard stop */
+  /* two fonts for the loud parts: a heavy display sans for big titles, the normal site sans for everything else */
+  --laf-font-display: 'Arial Black', 'Segoe UI Black', Inter, Arial, sans-serif;
+  --laf-font-body: var(--bs-body-font-family);
 }
 
 /* The slash that sweeps across the screen when the panel opens */
@@ -663,7 +666,7 @@ h2,
   margin: 0.35rem 0 0.6rem;
   padding-bottom: 0.25rem;
   border-bottom: 4px double var(--poster-ink);
-  font-family: Rockwell, 'Roboto Slab', 'Courier New', Georgia, serif;
+  font-family: var(--laf-font-display);
   font-size: 2.1rem;
   font-weight: 900;
   line-height: 1;
@@ -697,7 +700,7 @@ h2,
 
 .laf-poster-title {
   margin-bottom: 0.4rem;
-  font-family: Rockwell, 'Roboto Slab', Georgia, serif;
+  font-family: var(--laf-font-display);
   font-size: 1.25rem;
   font-weight: 800;
   text-transform: uppercase;
@@ -706,7 +709,7 @@ h2,
 }
 
 .laf-poster-meta {
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: var(--laf-font-body);
   font-size: 0.9rem;
   color: var(--poster-ink);
 }
@@ -729,7 +732,7 @@ h2,
 }
 
 .laf-poster-call {
-  font-family: Rockwell, 'Roboto Slab', Georgia, serif;
+  font-family: var(--laf-font-display);
   font-weight: 800;
   font-size: 1rem;
   text-transform: uppercase;
@@ -748,7 +751,7 @@ h2,
   border-radius: 4px;
   background: #c9952b;
   color: #fff;
-  font-family: Rockwell, 'Roboto Slab', Georgia, serif;
+  font-family: var(--laf-font-display);
   font-size: 1.5rem;
   font-weight: 900;
 }
@@ -868,7 +871,7 @@ h2,
   position: relative;
   display: inline-block;
   color: #fff;
-  font-family: 'Arial Black', 'Helvetica Neue', Arial, sans-serif;
+  font-family: var(--laf-font-display);
   font-size: clamp(1.9rem, 4.2vw, 3.4rem);
   font-weight: 900;
   letter-spacing: -0.01em;
