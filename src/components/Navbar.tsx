@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { Container, Nav, Navbar, NavDropdown } from 'react-bootstrap';
 import { BoxArrowRight, Lock, PersonCircle } from 'react-bootstrap-icons';
 import LafLogo from '@/components/LafLogo';
+import PopShapes from '@/components/PopShapes';
 
 /** Site header shown on every page. Matches the header in the M1 mockup. */
 const NavBar: React.FC = () => {
@@ -14,6 +15,7 @@ const NavBar: React.FC = () => {
   const currentUser = session?.user?.email;
   return (
     <Navbar expand="lg" variant="dark" className="laf-navbar">
+      <PopShapes />
       <Container>
         <Navbar.Brand href="/" aria-label="UH Manoa Lost & Found" className="d-flex align-items-center py-0">
           <LafLogo size="small" variant="light" linked={false} />

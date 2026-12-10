@@ -242,6 +242,7 @@ const BrowseItems = ({ items }: { items: Item[] }) => {
         <Row className="g-3 align-items-center mb-4">
           <Col md={12}>
             <Form.Control
+              className="laf-pop-field"
               type="search"
               placeholder="🔍 Search by keyword (e.g., wallet, backpack...)"
               aria-label="Search items"
@@ -257,6 +258,7 @@ const BrowseItems = ({ items }: { items: Item[] }) => {
         <Row className="g-3 mb-4">
           <Col xs={6} md={3}>
             <Form.Select
+              className="laf-pop-field"
               aria-label="Filter by type"
               value={type}
               onChange={(e) => setType(e.target.value)}
@@ -269,6 +271,7 @@ const BrowseItems = ({ items }: { items: Item[] }) => {
 
           <Col xs={6} md={3}>
             <Form.Select
+              className="laf-pop-field"
               aria-label="Filter by category"
               value={category}
               onChange={(e) => setCategory(e.target.value)}
@@ -288,6 +291,7 @@ const BrowseItems = ({ items }: { items: Item[] }) => {
 
           <Col xs={6} md={3}>
             <Form.Select
+              className="laf-pop-field"
               aria-label="Filter by location"
               value={location}
               onChange={(e) => setLocation(e.target.value)}
@@ -307,6 +311,7 @@ const BrowseItems = ({ items }: { items: Item[] }) => {
 
           <Col xs={6} md={3}>
             <Form.Select
+              className="laf-pop-field"
               aria-label="Sort items"
               value={sort}
               onChange={(e) => setSort(e.target.value)}
@@ -353,7 +358,7 @@ const BrowseItems = ({ items }: { items: Item[] }) => {
                 sm={6}
                 lg={3}
               >
-                <Card className={`h-100 shadow-sm border-0 ${item.reward ? 'laf-reward-card' : ''}`}>
+                <Card className={`h-100 shadow-sm border-0 laf-pop ${item.reward ? 'laf-reward-card' : ''}`}>
                   {/* item photo and bookmark button */}
                   <div
                     className="d-flex align-items-center justify-content-center overflow-hidden"

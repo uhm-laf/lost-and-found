@@ -96,6 +96,78 @@ h2,
   padding-right: 1.25rem;
 }
 
+/* Navbar links pop out of the bar on hover: a slanted white tab snaps in behind the word,
+   and the link tilts and drops slightly below the bar (Persona-menu style). Desktop mouse only.
+   The --pop-* values are re-rolled on every hover (PopShapes.tsx), so each pop-out is a different parallelogram. */
+@media (min-width: 992px) and (hover: hover) {
+  .laf-navbar .navbar-nav > .nav-link {
+    position: relative;
+    z-index: 0;
+    margin: 0 0.2rem;
+    padding: 0.45rem 0.9rem;
+    transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), color 0.12s;
+  }
+
+  .laf-navbar .navbar-nav > .nav-link::before {
+    content: '';
+    position: absolute;
+    top: var(--pop-top, 0);
+    right: var(--pop-right, 0);
+    bottom: var(--pop-bottom, 0);
+    left: var(--pop-left, 0);
+    z-index: -1;
+    background: #fff;
+    box-shadow: var(--pop-shadow-x, 4px) var(--pop-shadow-y, 4px) 0 #0b0b0b;
+    transform: skewX(var(--pop-skew, -14deg)) scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .laf-navbar .navbar-nav > .nav-link:hover,
+  .laf-navbar .navbar-nav > .nav-link:focus-visible {
+    color: var(--laf-green) !important;
+    font-weight: 700;
+    transform: translateY(var(--pop-drop, 8px)) scale(1.15) rotate(var(--pop-tilt, -4deg));
+  }
+
+  .laf-navbar .navbar-nav > .nav-link:hover::before,
+  .laf-navbar .navbar-nav > .nav-link:focus-visible::before {
+    transform: skewX(var(--pop-skew, -14deg)) scaleX(1);
+  }
+}
+
+/* Browse page: item cards (.laf-pop) and the search bar and filters (.laf-pop-field) lift and tilt on hover,
+   a little differently every time (PopShapes.tsx re-rolls the --pop-* values). */
+@media (hover: hover) {
+  .laf-pop,
+  .laf-pop-field {
+    position: relative;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .laf-pop:hover {
+    z-index: 2;
+    transform: translateY(calc(-1 * var(--pop-lift, 8px))) rotate(var(--pop-tilt, -2deg)) scale(1.03);
+    box-shadow: var(--pop-shadow-x, 6px) var(--pop-shadow-y, 6px) 0 #0b0b0b !important;
+  }
+
+  /* fields only pop when you're not typing in them */
+  .laf-pop-field:hover:not(:focus) {
+    z-index: 2;
+    transform: translateY(calc(-1 * var(--pop-lift, 3px))) rotate(var(--pop-tilt, -0.8deg));
+    box-shadow: var(--pop-shadow-x, 3px) var(--pop-shadow-y, 3px) 0 #0b0b0b;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .laf-navbar .navbar-nav > .nav-link,
+  .laf-navbar .navbar-nav > .nav-link::before,
+  .laf-pop,
+  .laf-pop-field {
+    transition: none;
+  }
+}
+
 /* White cards with rounded corners */
 .card,
 .laf-card {
