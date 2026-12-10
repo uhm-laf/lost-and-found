@@ -23,10 +23,10 @@ export const useItemModal = () => useContext(ItemModalContext);
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** The box a post card sits in on screen (its real size, plus the tilt from PopShapes on posters). */
+/** The box a post card sits in on screen (its real size, plus its hover tilt if it's popped out). */
 const boxOf = (element: HTMLElement) => {
   const rect = element.getBoundingClientRect();
-  const tilt = getComputedStyle(element).getPropertyValue('--poster-tilt').trim() || '0deg';
+  const tilt = element.matches(':hover') ? getComputedStyle(element).getPropertyValue('--pop-tilt').trim() || '0deg' : '0deg';
   return {
     x: rect.left + rect.width / 2,
     y: rect.top + rect.height / 2,
