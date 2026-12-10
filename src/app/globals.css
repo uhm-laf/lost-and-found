@@ -627,3 +627,127 @@ h2,
 .laf-footer {
   padding-bottom: 5.5rem !important;
 }
+
+/* ===================================================================
+   Browse cards as wanted posters: solid UH Manoa green with white ink,
+   so they stand out on the white page. Slab-serif header, framed photo.
+   Each poster gets its own random resting tilt (--poster-tilt, set in PopShapes.tsx).
+   =================================================================== */
+.laf-poster {
+  --poster-ink: #fff;
+  position: relative;
+  padding: 0.9rem 0.9rem 0;
+  border-radius: 3px !important;
+  color: var(--poster-ink);
+  background: var(--laf-green) !important;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
+  transform: rotate(var(--poster-tilt, 0deg));
+}
+
+/* the pin holding the poster up */
+.laf-poster::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  z-index: 3;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 2px var(--laf-ink, #0b0b0b);
+}
+
+.laf-poster-head {
+  margin: 0.35rem 0 0.6rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 4px double var(--poster-ink);
+  font-family: Rockwell, 'Roboto Slab', 'Courier New', Georgia, serif;
+  font-size: 2.1rem;
+  font-weight: 900;
+  line-height: 1;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--poster-ink);
+}
+
+/* FOUND posters flip the header to a solid white band with green letters */
+.laf-poster--found .laf-poster-head {
+  margin-left: -0.9rem;
+  margin-right: -0.9rem;
+  padding: 0.35rem 0 0.3rem;
+  border-bottom: 0;
+  background: #fff;
+  color: var(--laf-green);
+}
+
+.laf-poster-photo {
+  background: #fff;
+  border: 3px solid var(--poster-ink);
+}
+
+.laf-poster-body {
+  display: flex;
+  flex-direction: column;
+  padding: 0.75rem 0.1rem 0;
+  text-align: center;
+}
+
+.laf-poster-title {
+  margin-bottom: 0.4rem;
+  font-family: Rockwell, 'Roboto Slab', Georgia, serif;
+  font-size: 1.25rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--poster-ink);
+}
+
+.laf-poster-meta {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 0.9rem;
+  color: var(--poster-ink);
+}
+
+.laf-poster-label {
+  font-weight: 700;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  opacity: 0.8;
+}
+
+.laf-poster-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: auto;
+  padding: 0.6rem 0.5rem 0.8rem;
+  border-top: 4px double var(--poster-ink);
+}
+
+.laf-poster-call {
+  font-family: Rockwell, 'Roboto Slab', Georgia, serif;
+  font-weight: 800;
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+/* the reward reads like a bounty */
+.laf-poster .laf-reward-badge {
+  padding: 0;
+  background: none;
+  color: var(--poster-ink);
+  font-family: Rockwell, 'Roboto Slab', Georgia, serif;
+  font-size: 1.6rem;
+  font-weight: 900;
+}
+
+/* reward posters get a white inner frame */
+.laf-poster.laf-reward-card {
+  outline: 2px solid var(--poster-ink);
+  outline-offset: -7px;
+}

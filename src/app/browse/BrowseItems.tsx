@@ -5,7 +5,6 @@ import { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
-  Badge,
   Card,
   Col,
   Container,
@@ -358,13 +357,20 @@ const BrowseItems = ({ items }: { items: Item[] }) => {
                 sm={6}
                 lg={3}
               >
-                <Card className={`h-100 shadow-sm border-0 laf-pop ${item.reward ? 'laf-reward-card' : ''}`}>
+                <Card
+                  className={`h-100 border-0 laf-pop laf-poster laf-poster--${item.type === 'found' ? 'found' : 'lost'}${
+                    item.reward ? ' laf-reward-card' : ''}`}
+                >
+                  {/* poster header: LOST for lost items, FOUND for found ones */}
+                  <div className="laf-poster-head" aria-hidden="true">
+                    {item.type === 'found' ? 'Found' : 'Lost'}
+                  </div>
+
                   {/* item photo and bookmark button */}
                   <div
-                    className="d-flex align-items-center justify-content-center overflow-hidden"
+                    className="d-flex align-items-center justify-content-center overflow-hidden laf-poster-photo"
                     style={{
-                      height: '180px',
-                      backgroundColor: '#e8f1eb',
+                      height: '170px',
                       position: 'relative',
                     }}
                   >
@@ -386,8 +392,7 @@ const BrowseItems = ({ items }: { items: Item[] }) => {
                           sizes="(max-width: 576px) 100vw, (max-width: 992px) 50vw, 25vw"
                           style={{
                             objectFit: 'contain',
-                            padding: '20px',
-                            backgroundColor: '#ffffff',
+                            padding: '14px',
                           }}
                         />
                       ) : (
@@ -447,43 +452,45 @@ const BrowseItems = ({ items }: { items: Item[] }) => {
                     </button>
                   </div>
 
-                  {/* item information */}
-                  <Card.Body>
-                    <Badge
-                      bg={
-                        item.type === 'found'
-                          ? 'success'
-                          : 'warning'
-                      }
-                      text={
-                        item.type === 'found'
-                          ? undefined
-                          : 'dark'
-                      }
-                      className="mb-2"
-                    >
-                      {item.type === 'found' ? 'Found' : 'Lost'}
-                    </Badge>
-                    <RewardBadge reward={item.reward} className="ms-2" />
+                  {/* item information, set like a wanted poster */}
+                  <Card.Body className="laf-poster-body">
+                    <span className="visually-hidden">{item.type === 'found' ? 'Found' : 'Lost'}</span>
 
                     {/* only the title has the view item label */}
                     <Link
                       href={`/items/${item.id}`}
-                      className="text-decoration-none text-dark"
+                      className="text-decoration-none"
                       aria-label={`View ${item.title}`}
                     >
-                      <Card.Title className="fw-bold mb-2">
+                      <Card.Title className="laf-poster-title">
                         {item.title}
                       </Card.Title>
                     </Link>
 
-                    <Card.Text className="text-muted small mb-1">
-                      📍 {item.location}
+                    <Card.Text className="laf-poster-meta mb-1">
+                      <span className="laf-poster-label">
+                        {item.type === 'found' ? 'Found at' : 'Last seen'}
+                      </span>
+                      {' '}
+                      {item.location}
                     </Card.Text>
 
-                    <Card.Text className="text-muted small mb-0">
-                      🕒 {formatDate(item.postedAt)}
+                    <Card.Text className="laf-poster-meta mb-0">
+                      <span className="laf-poster-label">Since</span>
+                      {' '}
+                      {formatDate(item.postedAt)}
                     </Card.Text>
+
+                    {/* bottom of the poster: the reward like a bounty, or a call to action */}
+                    <div className="laf-poster-foot">
+                      {item.reward ? (
+                        <RewardBadge reward={item.reward} />
+                      ) : (
+                        <span className="laf-poster-call">
+                          {item.type === 'found' ? 'Is this yours?' : 'Please return'}
+                        </span>
+                      )}
+                    </div>
                   </Card.Body>
                 </Card>
               </Col>
