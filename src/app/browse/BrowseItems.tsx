@@ -13,6 +13,8 @@ import {
 } from 'react-bootstrap';
 import type { Item } from '@prisma/client';
 import RewardBadge from '@/components/RewardBadge';
+import ItemLink from '@/components/item/ItemLink';
+import { toItemDetails } from '@/lib/itemDetails';
 import {
   categories,
   locations,
@@ -377,9 +379,10 @@ const BrowseItems = ({ items }: { items: Item[] }) => {
                       position: 'relative',
                     }}
                   >
-                    {/* open item details when the photo is clicked */}
-                    <Link
-                      href={`/items/${item.id}`}
+                    {/* open the item pop-up when the photo is clicked */}
+                    <ItemLink
+                      itemId={item.id}
+                      preload={toItemDetails(item)}
                       aria-label={`View photo of ${item.title}`}
                       style={{
                         position: 'absolute',
@@ -408,7 +411,7 @@ const BrowseItems = ({ items }: { items: Item[] }) => {
                           {placeholderIcons[item.category] || '📦'}
                         </span>
                       )}
-                    </Link>
+                    </ItemLink>
 
                     {/* save or unsave the item */}
                     <button
@@ -460,15 +463,16 @@ const BrowseItems = ({ items }: { items: Item[] }) => {
                     <span className="visually-hidden">{item.type === 'found' ? 'Found' : 'Lost'}</span>
 
                     {/* only the title has the view item label */}
-                    <Link
-                      href={`/items/${item.id}`}
+                    <ItemLink
+                      itemId={item.id}
+                      preload={toItemDetails(item)}
                       className="text-decoration-none"
                       aria-label={`View ${item.title}`}
                     >
                       <Card.Title className="laf-poster-title">
                         {item.title}
                       </Card.Title>
-                    </Link>
+                    </ItemLink>
 
                     <Card.Text className="laf-poster-meta mb-1">
                       <span className="laf-poster-label">

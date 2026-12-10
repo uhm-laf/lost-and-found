@@ -53,9 +53,13 @@ test('older items with only a building name still show an approximate pin', asyn
 
   // "Water Bottle" is a sample item at Campus Center with no exact pin
   await page.goto('http://localhost:3000/browse');
+  await page.waitForLoadState('networkidle');
   await page.getByRole('link', { name: 'View photo of Water Bottle', exact: true }).first().click();
-  await expect(page).toHaveURL(/\/items\/\d+$/, { timeout: 10000 });
-  await expect(page.getByRole('heading', { name: 'Where it was found' })).toBeVisible({ timeout: 10000 });
+  // the item opens in the pop-up, on top of Browse
+  const modal = page.locator('#item-modal');
+  await expect(modal).toBeVisible({ timeout: 10000 });
+  await expect(page).toHaveURL('http://localhost:3000/browse');
+  await expect(modal.getByRole('heading', { name: 'Where it was found' })).toBeVisible({ timeout: 10000 });
   await expect(page.locator('#location-map .laf-map-pin')).toBeVisible({ timeout: 10000 });
   await expect(page.locator('#approximate-spot')).toBeVisible();
 });

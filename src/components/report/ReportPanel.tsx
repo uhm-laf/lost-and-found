@@ -4,6 +4,7 @@ import { createContext, ReactNode, useCallback, useContext, useMemo, useState } 
 import { usePathname, useRouter } from 'next/navigation';
 import { CloseButton, Offcanvas } from 'react-bootstrap';
 import ReportForm from './ReportForm';
+import ItemLink from '@/components/item/ItemLink';
 
 type ReportPanelControls = {
   /** Slides the Report panel out over the current page (the URL doesn't change). */
@@ -103,7 +104,14 @@ export const ReportPanelProvider = ({ children }: { children: ReactNode }) => {
           <div className="laf-posted-title">Posted!</div>
           <p className="mb-2">Your item is live. Thanks for helping out!</p>
           <div className="d-flex gap-3 align-items-center">
-            <a href={`/items/${postedId}`} id="report-posted-link" className="laf-posted-link">View it →</a>
+            <ItemLink
+              itemId={postedId}
+              id="report-posted-link"
+              className="laf-posted-link"
+              onClick={() => setPostedId(null)}
+            >
+              View it →
+            </ItemLink>
             <button type="button" className="laf-posted-dismiss" onClick={() => setPostedId(null)}>
               Dismiss
             </button>

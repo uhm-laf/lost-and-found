@@ -84,7 +84,9 @@
 }
 
 .title {
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: var(--laf-font-display);
+  font-weight: 900;
+  letter-spacing: -0.01em;
   font-size: 2.6rem;
   color: #203b2c;
   margin-bottom: 1rem;
@@ -100,7 +102,8 @@
 }
 
 .sectionHeading {
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: var(--laf-font-body);
+  font-weight: 700;
   font-size: 1.35rem;
   margin-top: 1.5rem;
   margin-bottom: 0.5rem;
@@ -145,6 +148,23 @@
   text-align: center;
   max-width: 520px;
   margin: 0 auto;
+}
+
+/* inside the pop-up: shorter photo and a smaller title so it fits on screen */
+.compact .card {
+  height: auto;
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+.compact .photo,
+.compact .photoPlaceholder {
+  height: 360px;
+  object-fit: contain;
+}
+
+.compact .title {
+  font-size: 2rem;
 }
 
 @media (max-width: 767px) {

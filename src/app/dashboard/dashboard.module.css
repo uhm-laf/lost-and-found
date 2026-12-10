@@ -55,10 +55,10 @@
 }
 
 .sidebarHeader h2 {
-  font-family: Georgia, serif;
+  font-family: var(--laf-font-body);
   font-size: 30px;
-  font-weight: 500;
-  letter-spacing: -0.05em;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   margin: 0 0 12px;
 }
 
@@ -231,11 +231,11 @@
 }
 
 .bannerContent h1 {
-  font-family: Georgia, serif;
+  font-family: var(--laf-font-display);
   color: var(--forest);
   font-size: clamp(38px, 4.5vw, 60px);
-  font-weight: 500;
-  letter-spacing: -0.06em;
+  font-weight: 900;
+  letter-spacing: -0.01em;
   line-height: 1.05;
   margin-bottom: 20px;
 }
@@ -391,12 +391,18 @@
 
 .sectionHeader h1,
 .sectionHeader h2 {
-  font-family: Georgia, serif;
+  font-family: var(--laf-font-body);
   font-size: clamp(30px, 3vw, 39px);
-  font-weight: 500;
-  letter-spacing: -0.045em;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   color: var(--dark);
   margin-bottom: 9px;
+}
+
+/* tab titles (Saved Items, Your Updates...) use the heavy title font like other page titles */
+.sectionHeader h1 {
+  font-family: var(--laf-font-display);
+  font-weight: 900;
 }
 
 .sectionHeader p:not(.sectionEyebrow) {
@@ -578,7 +584,8 @@
 }
 
 .emptyState h3 {
-  font-family: Georgia, serif;
+  font-family: var(--laf-font-body);
+  font-weight: 700;
   margin: 0;
 }
 
@@ -701,7 +708,8 @@
 }
 
 .settingsCard h2 {
-  font-family: Georgia, serif;
+  font-family: var(--laf-font-body);
+  font-weight: 700;
   font-size: 28px;
   margin-bottom: 10px;
 }

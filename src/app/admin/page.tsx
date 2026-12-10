@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import ItemLink from '@/components/item/ItemLink';
 import { Badge, Col, Container, Row, Table } from 'react-bootstrap';
 import { prisma } from '@/lib/prisma';
 import { adminProtectedPage } from '@/lib/page-protection';
@@ -42,7 +42,7 @@ const AdminPage = async () => {
                 {items.map((item) => (
                   <tr key={item.id}>
                     <td>
-                      <Link href={`/items/${item.id}`}>{item.title}</Link>
+                      <ItemLink itemId={item.id}>{item.title}</ItemLink>
                     </td>
                     <td className="text-capitalize">{item.type}</td>
                     <td>{item.location}</td>
