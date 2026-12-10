@@ -829,3 +829,56 @@ h2,
   outline: 2px solid var(--poster-ink);
   outline-offset: -7px;
 }
+
+/* Browse page title: a big, clean parallelogram banner in solid UH green.
+   A darker green layer peeks out behind it, and the whole thing casts a shadow. No gradients. */
+.laf-banner-heading {
+  margin: 0 0 2rem;
+  line-height: 1;
+}
+
+.laf-banner {
+  position: relative;
+  display: inline-block;
+  filter: drop-shadow(0 10px 10px rgba(0, 0, 0, 0.28));
+}
+
+.laf-banner-back,
+.laf-banner-front {
+  clip-path: polygon(1.8rem 0, 100% 0, calc(100% - 1.8rem) 100%, 0 100%);
+}
+
+/* the darker layer, shifted down and right so it shows along the bottom and the tip */
+.laf-banner-back {
+  position: absolute;
+  inset: 0;
+  background: var(--laf-green-dark);
+  transform: translate(10px, 9px);
+}
+
+.laf-banner-front {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  padding: 0.7rem 4.5rem 0.8rem 3.2rem;
+  background: var(--laf-green);
+}
+
+.laf-banner-text {
+  position: relative;
+  display: inline-block;
+  color: #fff;
+  font-family: 'Arial Black', 'Helvetica Neue', Arial, sans-serif;
+  font-size: clamp(1.9rem, 4.2vw, 3.4rem);
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  transform: skewX(-6deg);
+  text-shadow: 3px 4px 0 #0b2a1d;
+}
+
+@media (max-width: 575.98px) {
+  .laf-banner-front {
+    padding: 0.55rem 2.6rem 0.6rem 1.8rem;
+  }
+}

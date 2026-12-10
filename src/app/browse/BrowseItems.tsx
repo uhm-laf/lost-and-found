@@ -230,11 +230,14 @@ const BrowseItems = ({ items }: { items: Item[] }) => {
       }}
     >
       <Container className="py-5">
-        <h1
-          className="fw-bold mb-4"
-          style={{ color: '#205c40' }}
-        >
-          Browse Lost &amp; Found Items
+        {/* page title: big green parallelogram banner with a darker layer behind it and a shadow */}
+        <h1 className="laf-banner-heading">
+          <span className="laf-banner">
+            <span className="laf-banner-back" aria-hidden="true" />
+            <span className="laf-banner-front">
+              <span className="laf-banner-text">Browse Lost &amp; Found Items</span>
+            </span>
+          </span>
         </h1>
 
         {/* search */}
