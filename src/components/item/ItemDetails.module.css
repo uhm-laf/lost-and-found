@@ -30,6 +30,17 @@
   height: 440px;
   object-fit: cover;
   border-radius: 16px;
+  animation: photoIn 0.25s ease-out;
+}
+
+/* each new photo fades in when you flip to it */
+@keyframes photoIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .photoPlaceholder {
@@ -43,11 +54,61 @@
   font-size: 1.1rem;
 }
 
+.photoNav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
 .dots {
   display: flex;
   justify-content: center;
   gap: 0.5rem;
-  margin-top: 1rem;
+}
+
+/* big round arrow buttons for flipping through photos */
+.arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #174936;
+  color: #ffffff;
+  transition: background 0.15s ease, transform 0.15s var(--laf-snap, ease);
+}
+
+.arrow:hover {
+  background: #0f3325;
+  transform: scale(1.08);
+}
+
+.arrow:active {
+  transform: scale(0.94);
+}
+
+.arrow:focus-visible {
+  outline: 3px solid #d7a04e;
+  outline-offset: 2px;
+}
+
+.photoCount {
+  min-width: 3.2rem;
+  color: #174936;
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo {
+    animation: none;
+  }
 }
 
 .dot {
