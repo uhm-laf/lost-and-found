@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState, DragEvent, ChangeEvent, FormEvent } from 'react';
+import { useEffect, useRef, useState, DragEvent, ChangeEvent, FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { Form, Button, ButtonGroup, Alert, Card, InputGroup } from 'react-bootstrap';
@@ -50,7 +50,10 @@ const ReportForm = ({ onPosted }: Props) => {
   const router = useRouter();
   const { status } = useSession();
   const loggedOut = status === 'unauthenticated';
-  const [photos, setPhotos] = useState<File[]>([]);
+  // the chosen photos, each with a temporary browser URL so it can be previewed before posting
+  const [photos, setPhotos] = useState<{ file: File; url: string }[]>([]);
+  // the preview URLs in use, so they can be freed when the form closes
+  const previewUrls = useRef<string[]>([]);
   const [pin, setPin] = useState<LatLng | null>(null);
   const [placeName, setPlaceName] = useState<string | null>(null);
   const [lookingUp, setLookingUp] = useState(false);
@@ -87,6 +90,23 @@ const ReportForm = ({ onPosted }: Props) => {
   const [photoError, setPhotoError] = useState('');
   const [dragging, setDragging] = useState(false);
 
+  // free the preview URLs when the form goes away
+  useEffect(() => {
+    const urls = previewUrls;
+    return () => urls.current.forEach((url) => URL.revokeObjectURL(url));
+  }, []);
+
+  const keepPhotos = (next: { file: File; url: string }[]) => {
+    previewUrls.current = next.map((p) => p.url);
+    setPhotos(next);
+  };
+
+  const removePhoto = (index: number) => {
+    URL.revokeObjectURL(photos[index].url);
+    keepPhotos(photos.filter((_, i) => i !== index));
+    setPhotoError('');
+  };
+
   const addFiles = (files: FileList | null) => {
     if (!files) return;
     const good: File[] = [];
@@ -96,9 +116,10 @@ const ReportForm = ({ onPosted }: Props) => {
       else if (f.size > MAX_BYTES) error = `${f.name} is over 5 MB.`;
       else good.push(f);
     });
-    const combined = [...photos, ...good];
-    if (combined.length > MAX_PHOTOS) error = `You can add up to ${MAX_PHOTOS} photos.`;
-    setPhotos(combined.slice(0, MAX_PHOTOS));
+    const room = MAX_PHOTOS - photos.length;
+    if (good.length > room) error = `You can add up to ${MAX_PHOTOS} photos.`;
+    const added = good.slice(0, Math.max(room, 0)).map((file) => ({ file, url: URL.createObjectURL(file) }));
+    keepPhotos([...photos, ...added]);
     setPhotoError(error);
   };
 
@@ -120,7 +141,7 @@ const ReportForm = ({ onPosted }: Props) => {
     setError('');
     let shrunkPhotos: string[] = [];
     try {
-      shrunkPhotos = await Promise.all(photos.map(shrinkPhoto));
+      shrunkPhotos = await Promise.all(photos.map((p) => shrinkPhoto(p.file)));
     } catch {
       setError('One of the photos could not be read. Try a different JPG or PNG.');
       setSaving(false);
@@ -275,16 +296,33 @@ const ReportForm = ({ onPosted }: Props) => {
                 accept="image/png,image/jpeg"
                 multiple
                 hidden
-                onChange={(e: ChangeEvent<HTMLInputElement>) => addFiles(e.target.files)}
+                onChange={(e: ChangeEvent<HTMLInputElement>) => {
+                  addFiles(e.target.files);
+                  e.target.value = ''; // so picking the same photo again after removing it still works
+                }}
               />
             </div>
             {photoError && <div className="text-danger small mt-2">{photoError}</div>}
+            {/* previews of the chosen photos, so you can check them before posting */}
             {photos.length > 0 && (
-              <ul className="small mt-2 mb-0">
-                {photos.map((p) => (
-                  <li key={p.name + p.size}>{p.name}</li>
+              <div className="laf-photo-previews mt-3" id="photo-previews">
+                {photos.map((p, i) => (
+                  <figure key={p.url} className="laf-photo-preview">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={p.url} alt={`Preview of photo ${i + 1}: ${p.file.name}`} />
+                    <figcaption>{i === 0 ? 'Cover photo' : `Photo ${i + 1}`}</figcaption>
+                    <button
+                      type="button"
+                      className="laf-photo-remove"
+                      onClick={() => removePhoto(i)}
+                      aria-label={`Remove photo ${i + 1}`}
+                      title="Remove photo"
+                    >
+                      ×
+                    </button>
+                  </figure>
                 ))}
-              </ul>
+              </div>
             )}
           </Form.Group>
 

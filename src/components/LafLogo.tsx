@@ -34,7 +34,7 @@ export default function LafLogo({
   if (linked) {
     return (
       <Link
-        href="/"
+        href="/home"
         className={styles.logoLink}
         aria-label="LaF homepage"
       >
